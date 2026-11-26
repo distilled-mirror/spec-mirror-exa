@@ -5580,7 +5580,7 @@
                       }
                     },
                     "title": "Advanced text options",
-                    "description": "Advanced options for controlling text extraction. Use this when you need to limit text length or include HTML structure. Set `maxAgeHours: 0` to apply `includeHtmlTags`, `verbosity`, and section filters to freshly fetched content."
+                    "description": "Advanced options for controlling text extraction. Use this when you need to limit text length or include HTML structure. `verbosity` and section filters apply to any page Exa holds with section structure, whether cached or fetched live."
                   }
                 ]
               },
@@ -5856,7 +5856,7 @@
                 "type": "integer",
                 "minimum": -1,
                 "maximum": 720,
-                "description": "Maximum age of cached content, in hours, up to 720. Cached content younger than this is used, and older pages are fetched fresh. A failed fetch may return the latest cached copy instead. `0` returns live content, fetched within the last 60 seconds. `-1` always uses the cache. When omitted, only cached content is used unless `livecrawl` is set."
+                "description": "Maximum age of cached content, in hours, up to 720. Cached content younger than this is used, and older pages are fetched fresh. If that fetch fails, the latest cached copy, when there is one, is returned instead, whatever its age. `0` returns live content, fetched within the last 60 seconds. `-1` always uses the cache. When omitted, only cached content of any age is used unless `livecrawl` is set."
               },
               {
                 "type": "null"
@@ -6242,7 +6242,7 @@
                       }
                     },
                     "title": "Advanced text options",
-                    "description": "Advanced options for controlling text extraction. Use this when you need to limit text length or include HTML structure. Set `maxAgeHours: 0` to apply `includeHtmlTags`, `verbosity`, and section filters to freshly fetched content."
+                    "description": "Advanced options for controlling text extraction. Use this when you need to limit text length or include HTML structure. `verbosity` and section filters apply to any page Exa holds with section structure, whether cached or fetched live."
                   }
                 ]
               },
@@ -6514,7 +6514,7 @@
                 "type": "integer",
                 "minimum": -1,
                 "maximum": 720,
-                "description": "Maximum age of cached content, in hours, up to 720. Cached content younger than this is used, and older pages are fetched fresh. A failed fetch may return the latest cached copy instead. `0` returns live content, fetched within the last 60 seconds. `-1` always uses the cache. When omitted, cached content is used when available and pages without it are fetched live."
+                "description": "Maximum age of cached content, in hours, up to 720. Cached content younger than this is used, and older pages are fetched fresh. If that fetch fails, the latest cached copy, when there is one, is returned instead, whatever its age. `0` returns live content, fetched within the last 60 seconds. `-1` always uses the cache. When omitted, a cached copy of any age is used when available, and pages without one are fetched live."
               },
               {
                 "type": "null"
@@ -7193,7 +7193,7 @@
                   }
                 },
                 "title": "Advanced text options",
-                "description": "Advanced options for controlling text extraction. Use this when you need to limit text length or include HTML structure. Set `maxAgeHours: 0` to apply `includeHtmlTags`, `verbosity`, and section filters to freshly fetched content."
+                "description": "Advanced options for controlling text extraction. Use this when you need to limit text length or include HTML structure. `verbosity` and section filters apply to any page Exa holds with section structure, whether cached or fetched live."
               }
             ]
           },
@@ -7411,7 +7411,7 @@
             "type": "integer",
             "minimum": -1,
             "maximum": 720,
-            "description": "Maximum age of cached content, in hours, up to 720. Cached content younger than this is used, and older pages are fetched fresh. A failed fetch may return the latest cached copy instead. `0` returns live content, fetched within the last 60 seconds. `-1` always uses the cache. When omitted, cached content is used when available and pages without it are fetched live."
+            "description": "Maximum age of cached content, in hours, up to 720. Cached content younger than this is used, and older pages are fetched fresh. If that fetch fails, the latest cached copy, when there is one, is returned instead, whatever its age. `0` returns live content, fetched within the last 60 seconds. `-1` always uses the cache. When omitted, only cached content of any age is used unless `livecrawl` is set."
           },
           "filterEmptyResults": {
             "type": "boolean",
@@ -12698,7 +12698,7 @@
                 },
                 "additionalProperties": false,
                 "title": "Advanced text options",
-                "description": "Advanced options for controlling text extraction. Use this when you need to limit text length or include HTML structure. Set `maxAgeHours: 0` to apply `includeHtmlTags`, `verbosity`, and section filters to freshly fetched content."
+                "description": "Advanced options for controlling text extraction. Use this when you need to limit text length or include HTML structure. `verbosity` and section filters apply to any page Exa holds with section structure, whether cached or fetched live."
               }
             ]
           },
@@ -12918,7 +12918,7 @@
             "type": "integer",
             "minimum": -1,
             "maximum": 720,
-            "description": "Maximum age of cached content, in hours, up to 720. Cached content younger than this is used, and older pages are fetched fresh. A failed fetch may return the latest cached copy instead. `0` returns live content, fetched within the last 60 seconds. `-1` always uses the cache. When omitted, cached content is used when available and pages without it are fetched live."
+            "description": "Maximum age of cached content, in hours, up to 720. Cached content younger than this is used, and older pages are fetched fresh. If that fetch fails, the latest cached copy, when there is one, is returned instead, whatever its age. `0` returns live content, fetched within the last 60 seconds. `-1` always uses the cache. When omitted, only cached content of any age is used unless `livecrawl` is set."
           },
           "filterEmptyResults": {
             "type": "boolean",
