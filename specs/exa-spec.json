@@ -4946,6 +4946,132 @@
       }
     }
   },
+  "webhooks": {
+    "monitorEvent": {
+      "post": {
+        "operationId": "monitorEventWebhook",
+        "summary": "Monitor event",
+        "description": "Sent to a monitor's webhook URL for each event the monitor subscribes to. `data` is the monitor for `monitor.created`, `monitor.updated` and `monitor.deleted`, and the run for `monitor.run.created` and `monitor.run.completed`.\n\nA monitor that lists no events receives all of them. Verify the `Exa-Signature` header with the `webhookSecret` returned when the monitor was created. Every delivery carries `Exa-Webhook-Format: monitor-event.v1`.",
+        "tags": [
+          "Monitors"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Exa-Signature",
+            "schema": {
+              "type": "string",
+              "pattern": "^t=\\d+,v1=[0-9a-f]{64}$",
+              "description": "Signature of the delivery. `t` is the Unix time in seconds when Exa signed it. `v1` is the hex-encoded HMAC-SHA256 of `{t}.{raw request body}`, keyed with the webhook secret returned when the webhook was created. Compute the same value over the raw body and compare it before trusting the payload.",
+              "example": "t=1757102400,v1=5257a869e7ecebeda32affa62cdca3fa51cad7e77a0e56ff536d0ce8e108d8bd"
+            },
+            "required": true,
+            "description": "Signature of the delivery. `t` is the Unix time in seconds when Exa signed it. `v1` is the hex-encoded HMAC-SHA256 of `{t}.{raw request body}`, keyed with the webhook secret returned when the webhook was created. Compute the same value over the raw body and compare it before trusting the payload."
+          },
+          {
+            "in": "header",
+            "name": "User-Agent",
+            "schema": {
+              "type": "string",
+              "const": "Exa-Webhook/1.0",
+              "description": "Identifies the request as an Exa webhook delivery."
+            },
+            "required": true,
+            "description": "Identifies the request as an Exa webhook delivery."
+          },
+          {
+            "in": "header",
+            "name": "Exa-Webhook-Format",
+            "schema": {
+              "type": "string",
+              "const": "monitor-event.v1",
+              "description": "The format of the delivery. It names the schema of the request body, and its version changes only when the body changes in a way a receiver must handle. Check it when one endpoint receives more than one kind of Exa webhook, and reject a format the endpoint does not handle."
+            },
+            "required": true,
+            "description": "The format of the delivery. It names the schema of the request body, and its version changes only when the body changes in a way a receiver must handle. Check it when one endpoint receives more than one kind of Exa webhook, and reject a format the endpoint does not handle."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MonitorWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery succeeded. Respond within 10 seconds. Any other status, a redirect, or a timeout counts as a failure, and Exa retries the event with increasing delays, up to 20 attempts."
+          }
+        }
+      }
+    },
+    "websetsEvent": {
+      "post": {
+        "operationId": "webhooks-event",
+        "summary": "Websets event",
+        "description": "Sent to a Webhook's URL for each Event whose type the Webhook subscribes to. The body is the same Event object the Events API returns.\n\nVerify the `Exa-Signature` header with the `secret` returned when the Webhook was created. Every delivery carries `Exa-Webhook-Format: websets-event.v1`. The `monitor.*` Events here describe Websets monitors, and their `data` differs from the `monitor.*` events a search monitor's webhook receives, which carry `monitor-event.v1`.",
+        "tags": [
+          "Webhooks"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Exa-Signature",
+            "schema": {
+              "pattern": "^t=\\d+,v1=[0-9a-f]{64}$",
+              "description": "Signature of the delivery. `t` is the Unix time in seconds when Exa signed it. `v1` is the hex-encoded HMAC-SHA256 of `{t}.{raw request body}`, keyed with the webhook secret returned when the webhook was created. Compute the same value over the raw body and compare it before trusting the payload.",
+              "example": "t=1757102400,v1=5257a869e7ecebeda32affa62cdca3fa51cad7e77a0e56ff536d0ce8e108d8bd",
+              "type": "string"
+            },
+            "required": true,
+            "description": "Signature of the delivery. `t` is the Unix time in seconds when Exa signed it. `v1` is the hex-encoded HMAC-SHA256 of `{t}.{raw request body}`, keyed with the webhook secret returned when the webhook was created. Compute the same value over the raw body and compare it before trusting the payload."
+          },
+          {
+            "in": "header",
+            "name": "User-Agent",
+            "schema": {
+              "const": "Exa-Webhook/1.0",
+              "description": "Identifies the request as an Exa webhook delivery.",
+              "type": "string"
+            },
+            "required": true,
+            "description": "Identifies the request as an Exa webhook delivery."
+          },
+          {
+            "in": "header",
+            "name": "Exa-Webhook-Format",
+            "schema": {
+              "const": "websets-event.v1",
+              "description": "The format of the delivery. It names the schema of the request body, and its version changes only when the body changes in a way a receiver must handle. Check it when one endpoint receives more than one kind of Exa webhook, and reject a format the endpoint does not handle.",
+              "type": "string"
+            },
+            "required": true,
+            "description": "The format of the delivery. It names the schema of the request body, and its version changes only when the body changes in a way a receiver must handle. Check it when one endpoint receives more than one kind of Exa webhook, and reject a format the endpoint does not handle."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Event"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery succeeded. Respond within 10 seconds. Any other status, a redirect, or a timeout counts as a failure, and Exa retries the event with increasing delays, up to 20 attempts."
+          }
+        }
+      }
+    }
+  },
   "components": {
     "schemas": {
       "SearchRequest": {
@@ -10459,6 +10585,357 @@
           "name",
           "concurrency",
           "limits"
+        ],
+        "additionalProperties": false
+      },
+      "MonitorWebhookEvent": {
+        "discriminator": {
+          "propertyName": "type"
+        },
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "The unique identifier for the event. A retried delivery repeats the id, so use it to ignore duplicates."
+              },
+              "object": {
+                "type": "string",
+                "const": "event",
+                "description": "The type of object"
+              },
+              "type": {
+                "type": "string",
+                "const": "monitor.created",
+                "description": "The type of event"
+              },
+              "data": {
+                "$ref": "#/components/schemas/SearchMonitor"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "When the event occurred"
+              }
+            },
+            "required": [
+              "id",
+              "object",
+              "type",
+              "data",
+              "createdAt"
+            ],
+            "additionalProperties": false,
+            "title": "MonitorCreatedWebhookEvent"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "The unique identifier for the event. A retried delivery repeats the id, so use it to ignore duplicates."
+              },
+              "object": {
+                "type": "string",
+                "const": "event",
+                "description": "The type of object"
+              },
+              "type": {
+                "type": "string",
+                "const": "monitor.updated",
+                "description": "The type of event"
+              },
+              "data": {
+                "$ref": "#/components/schemas/SearchMonitor"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "When the event occurred"
+              }
+            },
+            "required": [
+              "id",
+              "object",
+              "type",
+              "data",
+              "createdAt"
+            ],
+            "additionalProperties": false,
+            "title": "MonitorUpdatedWebhookEvent"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "The unique identifier for the event. A retried delivery repeats the id, so use it to ignore duplicates."
+              },
+              "object": {
+                "type": "string",
+                "const": "event",
+                "description": "The type of object"
+              },
+              "type": {
+                "type": "string",
+                "const": "monitor.deleted",
+                "description": "The type of event"
+              },
+              "data": {
+                "$ref": "#/components/schemas/SearchMonitor"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "When the event occurred"
+              }
+            },
+            "required": [
+              "id",
+              "object",
+              "type",
+              "data",
+              "createdAt"
+            ],
+            "additionalProperties": false,
+            "title": "MonitorDeletedWebhookEvent"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "The unique identifier for the event. A retried delivery repeats the id, so use it to ignore duplicates."
+              },
+              "object": {
+                "type": "string",
+                "const": "event",
+                "description": "The type of object"
+              },
+              "type": {
+                "type": "string",
+                "const": "monitor.run.created",
+                "description": "The type of event"
+              },
+              "data": {
+                "$ref": "#/components/schemas/SearchMonitorRunEventData"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "When the event occurred"
+              }
+            },
+            "required": [
+              "id",
+              "object",
+              "type",
+              "data",
+              "createdAt"
+            ],
+            "additionalProperties": false,
+            "title": "MonitorRunCreatedWebhookEvent"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "The unique identifier for the event. A retried delivery repeats the id, so use it to ignore duplicates."
+              },
+              "object": {
+                "type": "string",
+                "const": "event",
+                "description": "The type of object"
+              },
+              "type": {
+                "type": "string",
+                "const": "monitor.run.completed",
+                "description": "The type of event"
+              },
+              "data": {
+                "$ref": "#/components/schemas/SearchMonitorRunEventData"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "When the event occurred"
+              }
+            },
+            "required": [
+              "id",
+              "object",
+              "type",
+              "data",
+              "createdAt"
+            ],
+            "additionalProperties": false,
+            "title": "MonitorRunCompletedWebhookEvent"
+          }
+        ]
+      },
+      "SearchMonitorRunEventData": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The unique identifier for the run"
+          },
+          "monitorId": {
+            "type": "string",
+            "description": "The monitor this run belongs to"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "running",
+              "completed",
+              "failed",
+              "cancelled"
+            ],
+            "description": "The status of the run"
+          },
+          "output": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SearchMonitorRunOutput"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The output of the run. Null until the run completes."
+          },
+          "failReason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "api_key_invalid",
+                  "insufficient_credits",
+                  "invalid_params",
+                  "rate_limited",
+                  "source_not_available",
+                  "forbidden",
+                  "search_unavailable",
+                  "search_failed",
+                  "internal_error"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The reason the run failed. Null unless status is `failed`. `source_not_available` means the search requested a domain Exa cannot return (remove it from the search), and `forbidden` means the request was otherwise not permitted."
+          },
+          "startedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the run started executing",
+            "format": "date-time"
+          },
+          "completedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the run completed successfully",
+            "format": "date-time"
+          },
+          "failedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the run failed",
+            "format": "date-time"
+          },
+          "cancelledAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the run was cancelled",
+            "format": "date-time"
+          },
+          "durationMs": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Total execution time in milliseconds"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the run was created"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the run was last updated"
+          },
+          "metadata": {
+            "anyOf": [
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Caller-provided key-value metadata for your own tracking."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The metadata of the monitor that produced the run. Null when the monitor has none."
+          }
+        },
+        "required": [
+          "id",
+          "monitorId",
+          "status",
+          "output",
+          "failReason",
+          "startedAt",
+          "completedAt",
+          "failedAt",
+          "cancelledAt",
+          "durationMs",
+          "createdAt",
+          "updatedAt",
+          "metadata"
         ],
         "additionalProperties": false
       },
