@@ -7921,7 +7921,7 @@
           "url": {
             "type": "string",
             "format": "uri",
-            "description": "The HTTPS URL to receive webhook events. Must not point to localhost or private IP ranges."
+            "description": "The HTTPS URL to receive webhook events. Must be a public host. Localhost, private IP ranges, `.local` domains, `example.com` and its subdomains are rejected."
           },
           "events": {
             "type": "array",
@@ -8110,7 +8110,7 @@
               "url": {
                 "type": "string",
                 "format": "uri",
-                "description": "The HTTPS URL to receive webhook events. Must not point to localhost or private IP ranges."
+                "description": "The HTTPS URL to receive webhook events. Must be a public host. Localhost, private IP ranges, `.local` domains, `example.com` and its subdomains are rejected."
               },
               "events": {
                 "type": "array",
@@ -13986,7 +13986,7 @@
           "url": {
             "type": "string",
             "format": "uri",
-            "description": "The HTTPS URL to receive webhook events. Must not point to localhost or private IP ranges."
+            "description": "The HTTPS URL to receive webhook events. Must be a public host. Localhost, private IP ranges, `.local` domains, `example.com` and its subdomains are rejected."
           },
           "events": {
             "type": "array",
