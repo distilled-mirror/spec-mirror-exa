@@ -9951,6 +9951,7 @@
               "CONCURRENCY_LIMIT_REACHED",
               "INVALID_OUTPUT_SCHEMA",
               "INVALID_DATA_SOURCE",
+              "FEATURE_UNAVAILABLE_IN_REGION",
               "TIMEOUT",
               "SERVER_ERROR"
             ]
