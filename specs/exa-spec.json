@@ -412,7 +412,14 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateSearchMonitorParameters"
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateSearchMonitorParameters"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CreateUrlMonitorParameters"
+                  }
+                ]
               }
             }
           }
@@ -428,7 +435,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CreateSearchMonitorResponse"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/CreateSearchMonitorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CreateUrlMonitorResponse"
+                    }
+                  ]
                 }
               }
             }
@@ -469,6 +483,29 @@
           "Monitors"
         ],
         "parameters": [
+          {
+            "in": "query",
+            "name": "type",
+            "schema": {
+              "description": "Defaults to search monitors. Pass url for URL monitors or all for both.",
+              "default": "search",
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "search"
+                },
+                {
+                  "type": "string",
+                  "const": "url"
+                },
+                {
+                  "type": "string",
+                  "const": "all"
+                }
+              ]
+            },
+            "description": "Defaults to search monitors. Pass url for URL monitors or all for both."
+          },
           {
             "in": "query",
             "name": "status",
@@ -577,7 +614,7 @@
       "post": {
         "operationId": "batchMonitors",
         "summary": "Batch action on monitors",
-        "description": "Deletes, pauses, or unpauses the monitors that match the filter. Deletion is permanent. `dry_run` defaults to `true`, so a request only previews the affected monitors unless you set it to `false`. Repeat the request until `has_more` is `false` to process all matches.",
+        "description": "Deletes, pauses, or unpauses the monitors that match the filter. Deletion is permanent. `dry_run` defaults to `true`, so a request only previews the first matching batch without modifying monitors. With `dry_run` set to `false`, repeat the request until `has_more` is `false` to process all matches (for `pause` or `unpause`, include `filter.status` such as `active` or `paused` so each repeat advances past already-updated monitors).",
         "tags": [
           "Monitors"
         ],
@@ -653,7 +690,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SearchMonitor"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/SearchMonitor"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UrlMonitor"
+                    }
+                  ]
                 }
               }
             }
@@ -713,7 +757,20 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateSearchMonitorParameters"
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateSearchMonitorParameters"
+                  },
+                  {
+                    "$ref": "#/components/schemas/UpdateUrlMonitorParameters"
+                  },
+                  {
+                    "$ref": "#/components/schemas/UpdateUrlMonitorTargetsParameters"
+                  },
+                  {
+                    "$ref": "#/components/schemas/UpdateUrlMonitorInstructionsParameters"
+                  }
+                ]
               }
             }
           }
@@ -729,7 +786,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SearchMonitor"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/SearchMonitor"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UrlMonitor"
+                    }
+                  ]
                 }
               }
             }
@@ -795,7 +859,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SearchMonitor"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/SearchMonitor"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UrlMonitor"
+                    }
+                  ]
                 }
               }
             }
@@ -836,7 +907,7 @@
       "post": {
         "operationId": "triggerMonitor",
         "summary": "Trigger a monitor",
-        "description": "Triggers a run immediately, regardless of the schedule. Works for monitors with status `active` or `paused`.",
+        "description": "Triggers a run immediately, regardless of the schedule. Requires monitor status `active`.",
         "tags": [
           "Monitors"
         ],
@@ -991,7 +1062,7 @@
       "get": {
         "operationId": "getRun",
         "summary": "Get a run",
-        "description": "Retrieves a single run by its ID, including the full output if the run is completed.",
+        "description": "Retrieves a single run by its ID, including its output if the run is completed. For URL monitors, results are paginated (up to `limit`, default 25) with `hasMore` and `nextCursor`.",
         "tags": [
           "Runs"
         ],
@@ -1015,6 +1086,38 @@
             },
             "required": true,
             "description": "The run ID"
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 25,
+              "description": "Maximum number of URL monitor results to return.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "description": "Maximum number of URL monitor results to return."
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "description": "The nextCursor from the same run and hasChange filter.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            },
+            "description": "The nextCursor from the same run and hasChange filter."
+          },
+          {
+            "in": "query",
+            "name": "hasChange",
+            "schema": {
+              "description": "Filter results by change status. Set to true for changed URLs only, or false for unchanged and errored URLs. Omit to return all results.",
+              "type": "boolean"
+            },
+            "description": "Filter results by change status. Set to true for changed URLs only, or false for unchanged and errored URLs. Omit to return all results."
           }
         ],
         "responses": {
@@ -1028,7 +1131,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SearchMonitorRun"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/SearchMonitorRun"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UrlMonitorRun"
+                    }
+                  ]
                 }
               }
             }
@@ -7358,6 +7468,13 @@
       "CreateSearchMonitorParameters": {
         "type": "object",
         "properties": {
+          "type": {
+            "type": "string",
+            "const": "search"
+          },
+          "url": {
+            "not": {}
+          },
           "name": {
             "type": "string",
             "description": "An optional name for the monitor"
@@ -7942,6 +8059,374 @@
           "url"
         ]
       },
+      "CreateUrlMonitorParameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "An optional name for the monitor"
+          },
+          "trigger": {
+            "$ref": "#/components/schemas/SearchMonitorTrigger"
+          },
+          "metadata": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Optional key-value metadata. Echoed back in webhook deliveries so you can route updates to systems like Slack."
+          },
+          "webhook": {
+            "$ref": "#/components/schemas/SearchMonitorWebhook"
+          },
+          "type": {
+            "type": "string",
+            "const": "url"
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2048,
+            "format": "uri",
+            "description": "The HTTP or HTTPS URL to check."
+          },
+          "urls": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2048,
+              "format": "uri",
+              "description": "The HTTP or HTTPS URL to check."
+            },
+            "description": "Unique pages to check, in response order. Send either url or urls, not both.",
+            "uniqueItems": true
+          },
+          "instructions": {
+            "type": "string",
+            "maxLength": 4096,
+            "description": "Only report changes that satisfy these instructions. Omit to report any text change. Up to 4096 characters. Changing instructions starts a new baseline. Changing only outputSchema preserves it."
+          },
+          "outputSchema": {
+            "$ref": "#/components/schemas/SearchMonitorOutputSchema"
+          }
+        },
+        "required": [
+          "webhook",
+          "type"
+        ],
+        "additionalProperties": false,
+        "examples": [
+          {
+            "type": "url",
+            "urls": [
+              "https://shop.example.com/ipad",
+              "https://shop.example.com/pencil"
+            ],
+            "webhook": {
+              "url": "https://hooks.acme.io/monitors"
+            }
+          },
+          {
+            "type": "url",
+            "urls": [
+              "https://shop.example.com/ipad",
+              "https://shop.example.com/pencil"
+            ],
+            "webhook": {
+              "url": "https://hooks.acme.io/monitors"
+            },
+            "instructions": "Report price changes."
+          },
+          {
+            "type": "url",
+            "urls": [
+              "https://shop.example.com/ipad",
+              "https://shop.example.com/pencil"
+            ],
+            "webhook": {
+              "url": "https://hooks.acme.io/monitors"
+            },
+            "outputSchema": {
+              "type": "object",
+              "properties": {
+                "price": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "price"
+              ]
+            }
+          },
+          {
+            "type": "url",
+            "urls": [
+              "https://shop.example.com/ipad",
+              "https://shop.example.com/pencil"
+            ],
+            "webhook": {
+              "url": "https://hooks.acme.io/monitors"
+            },
+            "instructions": "Report price changes.",
+            "outputSchema": {
+              "type": "object",
+              "properties": {
+                "price": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "price"
+              ]
+            }
+          }
+        ],
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "An optional name for the monitor"
+              },
+              "trigger": {
+                "$ref": "#/components/schemas/SearchMonitorTrigger"
+              },
+              "metadata": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Optional key-value metadata. Echoed back in webhook deliveries so you can route updates to systems like Slack."
+              },
+              "webhook": {
+                "$ref": "#/components/schemas/SearchMonitorWebhook"
+              },
+              "type": {
+                "type": "string",
+                "const": "url"
+              },
+              "url": {
+                "type": "string",
+                "maxLength": 2048,
+                "format": "uri",
+                "description": "The HTTP or HTTPS URL to check."
+              },
+              "instructions": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Only report changes that satisfy these instructions. Omit to report any text change. Up to 4096 characters. Changing instructions starts a new baseline. Changing only outputSchema preserves it."
+              },
+              "outputSchema": {
+                "$ref": "#/components/schemas/SearchMonitorOutputSchema"
+              }
+            },
+            "required": [
+              "webhook",
+              "type",
+              "url"
+            ],
+            "additionalProperties": false,
+            "id": "CreateUrlMonitorParameters",
+            "examples": [
+              {
+                "type": "url",
+                "urls": [
+                  "https://shop.example.com/ipad",
+                  "https://shop.example.com/pencil"
+                ],
+                "webhook": {
+                  "url": "https://hooks.acme.io/monitors"
+                }
+              },
+              {
+                "type": "url",
+                "urls": [
+                  "https://shop.example.com/ipad",
+                  "https://shop.example.com/pencil"
+                ],
+                "webhook": {
+                  "url": "https://hooks.acme.io/monitors"
+                },
+                "instructions": "Report price changes."
+              },
+              {
+                "type": "url",
+                "urls": [
+                  "https://shop.example.com/ipad",
+                  "https://shop.example.com/pencil"
+                ],
+                "webhook": {
+                  "url": "https://hooks.acme.io/monitors"
+                },
+                "outputSchema": {
+                  "type": "object",
+                  "properties": {
+                    "price": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "price"
+                  ]
+                }
+              },
+              {
+                "type": "url",
+                "urls": [
+                  "https://shop.example.com/ipad",
+                  "https://shop.example.com/pencil"
+                ],
+                "webhook": {
+                  "url": "https://hooks.acme.io/monitors"
+                },
+                "instructions": "Report price changes.",
+                "outputSchema": {
+                  "type": "object",
+                  "properties": {
+                    "price": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "price"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "An optional name for the monitor"
+              },
+              "trigger": {
+                "$ref": "#/components/schemas/SearchMonitorTrigger"
+              },
+              "metadata": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Optional key-value metadata. Echoed back in webhook deliveries so you can route updates to systems like Slack."
+              },
+              "webhook": {
+                "$ref": "#/components/schemas/SearchMonitorWebhook"
+              },
+              "type": {
+                "type": "string",
+                "const": "url"
+              },
+              "urls": {
+                "minItems": 1,
+                "maxItems": 100,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 2048,
+                  "format": "uri",
+                  "description": "The HTTP or HTTPS URL to check."
+                },
+                "description": "Unique pages to check, in response order. Send either url or urls, not both.",
+                "uniqueItems": true
+              },
+              "instructions": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Only report changes that satisfy these instructions. Omit to report any text change. Up to 4096 characters. Changing instructions starts a new baseline. Changing only outputSchema preserves it."
+              },
+              "outputSchema": {
+                "$ref": "#/components/schemas/SearchMonitorOutputSchema"
+              }
+            },
+            "required": [
+              "webhook",
+              "type",
+              "urls"
+            ],
+            "additionalProperties": false,
+            "id": "CreateUrlMonitorParameters",
+            "examples": [
+              {
+                "type": "url",
+                "urls": [
+                  "https://shop.example.com/ipad",
+                  "https://shop.example.com/pencil"
+                ],
+                "webhook": {
+                  "url": "https://hooks.acme.io/monitors"
+                }
+              },
+              {
+                "type": "url",
+                "urls": [
+                  "https://shop.example.com/ipad",
+                  "https://shop.example.com/pencil"
+                ],
+                "webhook": {
+                  "url": "https://hooks.acme.io/monitors"
+                },
+                "instructions": "Report price changes."
+              },
+              {
+                "type": "url",
+                "urls": [
+                  "https://shop.example.com/ipad",
+                  "https://shop.example.com/pencil"
+                ],
+                "webhook": {
+                  "url": "https://hooks.acme.io/monitors"
+                },
+                "outputSchema": {
+                  "type": "object",
+                  "properties": {
+                    "price": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "price"
+                  ]
+                }
+              },
+              {
+                "type": "url",
+                "urls": [
+                  "https://shop.example.com/ipad",
+                  "https://shop.example.com/pencil"
+                ],
+                "webhook": {
+                  "url": "https://hooks.acme.io/monitors"
+                },
+                "instructions": "Report price changes.",
+                "outputSchema": {
+                  "type": "object",
+                  "properties": {
+                    "price": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "price"
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
       "BatchMonitorsRequest": {
         "type": "object",
         "properties": {
@@ -7957,6 +8442,24 @@
           "filter": {
             "type": "object",
             "properties": {
+              "type": {
+                "description": "Defaults to search monitors. Pass url for URL monitors or all for both.",
+                "default": "search",
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "const": "search"
+                  },
+                  {
+                    "type": "string",
+                    "const": "url"
+                  },
+                  {
+                    "type": "string",
+                    "const": "all"
+                  }
+                ]
+              },
               "name": {
                 "type": "string",
                 "maxLength": 250,
@@ -8006,6 +8509,12 @@
       "UpdateSearchMonitorParameters": {
         "type": "object",
         "properties": {
+          "type": {
+            "not": {}
+          },
+          "url": {
+            "not": {}
+          },
           "name": {
             "anyOf": [
               {
@@ -8128,8 +8637,307 @@
               }
             },
             "description": "Partial webhook params to merge. All fields are optional for updates."
+          },
+          "urls": {
+            "not": {}
+          },
+          "instructions": {
+            "not": {}
           }
         }
+      },
+      "UpdateUrlMonitorParameters": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "paused"
+            ],
+            "description": "Update the monitor status (can only set to `active` or `paused`)"
+          },
+          "metadata": {
+            "anyOf": [
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Caller-provided key-value metadata for your own tracking."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Update metadata. Set to null to remove. Echoed back in webhook deliveries so you can route updates to systems like Slack."
+          },
+          "webhook": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string",
+                "format": "uri",
+                "description": "The HTTPS URL to receive webhook events. Must be a public host. Localhost, private IP ranges, `.local` domains, `example.com` and its subdomains are rejected."
+              },
+              "events": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "monitor.created",
+                    "monitor.updated",
+                    "monitor.deleted",
+                    "monitor.run.created",
+                    "monitor.run.completed"
+                  ]
+                },
+                "description": "Which events to subscribe to. Defaults to all events if not specified."
+              }
+            },
+            "description": "Partial webhook params to merge. All fields are optional for updates."
+          },
+          "name": {
+            "type": "string",
+            "description": "Update the monitor name"
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2048,
+            "format": "uri",
+            "description": "The HTTP or HTTPS URL to check."
+          },
+          "instructions": {
+            "description": "What changes to report. Set to null to clear the instructions.",
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Only report changes that satisfy these instructions. Omit to report any text change. Up to 4096 characters. Changing instructions starts a new baseline. Changing only outputSchema preserves it."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "trigger": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SearchMonitorTrigger"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Update the schedule. Set to null to remove the schedule."
+          },
+          "outputSchema": {
+            "$ref": "#/components/schemas/SearchMonitorOutputSchema"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false,
+        "description": "Updates a URL monitor. The monitor type cannot be changed."
+      },
+      "UpdateUrlMonitorTargetsParameters": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "paused"
+            ],
+            "description": "Update the monitor status (can only set to `active` or `paused`)"
+          },
+          "metadata": {
+            "anyOf": [
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Caller-provided key-value metadata for your own tracking."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Update metadata. Set to null to remove. Echoed back in webhook deliveries so you can route updates to systems like Slack."
+          },
+          "webhook": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string",
+                "format": "uri",
+                "description": "The HTTPS URL to receive webhook events. Must be a public host. Localhost, private IP ranges, `.local` domains, `example.com` and its subdomains are rejected."
+              },
+              "events": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "monitor.created",
+                    "monitor.updated",
+                    "monitor.deleted",
+                    "monitor.run.created",
+                    "monitor.run.completed"
+                  ]
+                },
+                "description": "Which events to subscribe to. Defaults to all events if not specified."
+              }
+            },
+            "description": "Partial webhook params to merge. All fields are optional for updates."
+          },
+          "name": {
+            "type": "string",
+            "description": "Update the monitor name"
+          },
+          "urls": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2048,
+              "format": "uri",
+              "description": "The HTTP or HTTPS URL to check."
+            },
+            "description": "Unique pages to check, in response order. Send either url or urls, not both.",
+            "uniqueItems": true
+          },
+          "instructions": {
+            "description": "What changes to report. Set to null to clear the instructions.",
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Only report changes that satisfy these instructions. Omit to report any text change. Up to 4096 characters. Changing instructions starts a new baseline. Changing only outputSchema preserves it."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "trigger": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SearchMonitorTrigger"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Update the schedule. Set to null to remove the schedule."
+          },
+          "outputSchema": {
+            "$ref": "#/components/schemas/SearchMonitorOutputSchema"
+          }
+        },
+        "required": [
+          "urls"
+        ],
+        "additionalProperties": false
+      },
+      "UpdateUrlMonitorInstructionsParameters": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "paused"
+            ],
+            "description": "Update the monitor status (can only set to `active` or `paused`)"
+          },
+          "metadata": {
+            "anyOf": [
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Caller-provided key-value metadata for your own tracking."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Update metadata. Set to null to remove. Echoed back in webhook deliveries so you can route updates to systems like Slack."
+          },
+          "webhook": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string",
+                "format": "uri",
+                "description": "The HTTPS URL to receive webhook events. Must be a public host. Localhost, private IP ranges, `.local` domains, `example.com` and its subdomains are rejected."
+              },
+              "events": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "monitor.created",
+                    "monitor.updated",
+                    "monitor.deleted",
+                    "monitor.run.created",
+                    "monitor.run.completed"
+                  ]
+                },
+                "description": "Which events to subscribe to. Defaults to all events if not specified."
+              }
+            },
+            "description": "Partial webhook params to merge. All fields are optional for updates."
+          },
+          "name": {
+            "type": "string",
+            "description": "Update the monitor name"
+          },
+          "instructions": {
+            "description": "What changes to report. Set to null to clear the instructions.",
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Only report changes that satisfy these instructions. Omit to report any text change. Up to 4096 characters. Changing instructions starts a new baseline. Changing only outputSchema preserves it."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "trigger": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SearchMonitorTrigger"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Update the schedule. Set to null to remove the schedule."
+          },
+          "outputSchema": {
+            "$ref": "#/components/schemas/SearchMonitorOutputSchema"
+          }
+        },
+        "required": [
+          "instructions"
+        ],
+        "additionalProperties": false
       },
       "CreateAgentRunRequest": {
         "type": "object",
@@ -9124,6 +9932,11 @@
             "type": "string",
             "description": "The unique identifier for the monitor"
           },
+          "type": {
+            "type": "string",
+            "const": "search",
+            "description": "The type of monitor."
+          },
           "name": {
             "anyOf": [
               {
@@ -9142,7 +9955,7 @@
               "paused",
               "disabled"
             ],
-            "description": "The status of the monitor. `active` monitors run on schedule and can be triggered manually. `paused` monitors can only be triggered manually. `disabled` monitors are auto-disabled after 10 consecutive authentication failures."
+            "description": "The status of the monitor. `active` monitors run on schedule and can be triggered manually. `paused` monitors do not run and must be set back to `active` before triggering. `disabled` monitors are auto-disabled after 10 consecutive authentication failures."
           },
           "search": {
             "$ref": "#/components/schemas/SearchMonitorSearchOutput"
@@ -9212,6 +10025,7 @@
         },
         "required": [
           "id",
+          "type",
           "name",
           "status",
           "search",
@@ -9226,13 +10040,409 @@
         ],
         "additionalProperties": false
       },
+      "CreateUrlMonitorResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The unique identifier for the monitor"
+          },
+          "type": {
+            "type": "string",
+            "const": "url",
+            "description": "The type of monitor."
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An optional display name"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "paused",
+              "disabled"
+            ],
+            "description": "The status of the monitor. `active` monitors run on schedule and can be triggered manually. `paused` monitors do not run and must be set back to `active` before triggering. `disabled` monitors are auto-disabled after 10 consecutive authentication failures."
+          },
+          "trigger": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SearchMonitorTriggerOutput"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The interval-based schedule for automatic runs. Null if no schedule is set."
+          },
+          "metadata": {
+            "anyOf": [
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Caller-provided key-value metadata for your own tracking."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional key-value metadata for your own tracking. Echoed back in webhook deliveries so you can route updates to systems like Slack."
+          },
+          "webhook": {
+            "$ref": "#/components/schemas/SearchMonitorWebhookOutput"
+          },
+          "nextRunAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the next scheduled run will occur. Null if no trigger is set.",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the monitor was created"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the monitor was last updated"
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2048,
+            "format": "uri",
+            "description": "The HTTP or HTTPS URL to check."
+          },
+          "urls": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2048,
+              "format": "uri",
+              "description": "The HTTP or HTTPS URL to check."
+            },
+            "description": "Unique pages to check, in response order. Send either url or urls, not both.",
+            "uniqueItems": true
+          },
+          "instructions": {
+            "type": "string",
+            "maxLength": 4096,
+            "description": "Only report changes that satisfy these instructions. Omit to report any text change. Up to 4096 characters. Changing instructions starts a new baseline. Changing only outputSchema preserves it."
+          },
+          "outputSchema": {
+            "$ref": "#/components/schemas/SearchMonitorOutputSchemaOutput"
+          },
+          "webhookSecret": {
+            "type": "string",
+            "description": "The secret used to verify webhook signatures. This is only returned once at creation time. Store it securely."
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "name",
+          "status",
+          "trigger",
+          "metadata",
+          "webhook",
+          "nextRunAt",
+          "createdAt",
+          "updatedAt",
+          "webhookSecret"
+        ],
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "The unique identifier for the monitor"
+              },
+              "type": {
+                "type": "string",
+                "const": "url",
+                "description": "The type of monitor."
+              },
+              "name": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "An optional display name"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "active",
+                  "paused",
+                  "disabled"
+                ],
+                "description": "The status of the monitor. `active` monitors run on schedule and can be triggered manually. `paused` monitors do not run and must be set back to `active` before triggering. `disabled` monitors are auto-disabled after 10 consecutive authentication failures."
+              },
+              "trigger": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/SearchMonitorTriggerOutput"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The interval-based schedule for automatic runs. Null if no schedule is set."
+              },
+              "metadata": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "description": "Caller-provided key-value metadata for your own tracking."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Optional key-value metadata for your own tracking. Echoed back in webhook deliveries so you can route updates to systems like Slack."
+              },
+              "webhook": {
+                "$ref": "#/components/schemas/SearchMonitorWebhookOutput"
+              },
+              "nextRunAt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "When the next scheduled run will occur. Null if no trigger is set.",
+                "format": "date-time"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "When the monitor was created"
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "When the monitor was last updated"
+              },
+              "url": {
+                "type": "string",
+                "maxLength": 2048,
+                "format": "uri",
+                "description": "The HTTP or HTTPS URL to check."
+              },
+              "instructions": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Only report changes that satisfy these instructions. Omit to report any text change. Up to 4096 characters. Changing instructions starts a new baseline. Changing only outputSchema preserves it."
+              },
+              "outputSchema": {
+                "$ref": "#/components/schemas/SearchMonitorOutputSchemaOutput"
+              },
+              "webhookSecret": {
+                "type": "string",
+                "description": "The secret used to verify webhook signatures. This is only returned once at creation time. Store it securely."
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "name",
+              "status",
+              "trigger",
+              "metadata",
+              "webhook",
+              "nextRunAt",
+              "createdAt",
+              "updatedAt",
+              "webhookSecret",
+              "url"
+            ],
+            "additionalProperties": false,
+            "id": "CreateUrlMonitorResponse"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "The unique identifier for the monitor"
+              },
+              "type": {
+                "type": "string",
+                "const": "url",
+                "description": "The type of monitor."
+              },
+              "name": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "An optional display name"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "active",
+                  "paused",
+                  "disabled"
+                ],
+                "description": "The status of the monitor. `active` monitors run on schedule and can be triggered manually. `paused` monitors do not run and must be set back to `active` before triggering. `disabled` monitors are auto-disabled after 10 consecutive authentication failures."
+              },
+              "trigger": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/SearchMonitorTriggerOutput"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The interval-based schedule for automatic runs. Null if no schedule is set."
+              },
+              "metadata": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "description": "Caller-provided key-value metadata for your own tracking."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Optional key-value metadata for your own tracking. Echoed back in webhook deliveries so you can route updates to systems like Slack."
+              },
+              "webhook": {
+                "$ref": "#/components/schemas/SearchMonitorWebhookOutput"
+              },
+              "nextRunAt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "When the next scheduled run will occur. Null if no trigger is set.",
+                "format": "date-time"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "When the monitor was created"
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "When the monitor was last updated"
+              },
+              "urls": {
+                "minItems": 1,
+                "maxItems": 100,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 2048,
+                  "format": "uri",
+                  "description": "The HTTP or HTTPS URL to check."
+                },
+                "description": "Unique pages to check, in response order. Send either url or urls, not both.",
+                "uniqueItems": true
+              },
+              "instructions": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Only report changes that satisfy these instructions. Omit to report any text change. Up to 4096 characters. Changing instructions starts a new baseline. Changing only outputSchema preserves it."
+              },
+              "outputSchema": {
+                "$ref": "#/components/schemas/SearchMonitorOutputSchemaOutput"
+              },
+              "webhookSecret": {
+                "type": "string",
+                "description": "The secret used to verify webhook signatures. This is only returned once at creation time. Store it securely."
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "name",
+              "status",
+              "trigger",
+              "metadata",
+              "webhook",
+              "nextRunAt",
+              "createdAt",
+              "updatedAt",
+              "webhookSecret",
+              "urls"
+            ],
+            "additionalProperties": false,
+            "id": "CreateUrlMonitorResponse"
+          }
+        ]
+      },
       "ListSearchMonitorsResponse": {
         "type": "object",
         "properties": {
           "data": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/SearchMonitor"
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/SearchMonitor"
+                },
+                {
+                  "$ref": "#/components/schemas/UrlMonitor"
+                }
+              ]
             },
             "description": "The list of monitors"
           },
@@ -9265,6 +10475,11 @@
             "type": "string",
             "description": "The unique identifier for the monitor"
           },
+          "type": {
+            "type": "string",
+            "const": "search",
+            "description": "The type of monitor."
+          },
           "name": {
             "anyOf": [
               {
@@ -9283,7 +10498,7 @@
               "paused",
               "disabled"
             ],
-            "description": "The status of the monitor. `active` monitors run on schedule and can be triggered manually. `paused` monitors can only be triggered manually. `disabled` monitors are auto-disabled after 10 consecutive authentication failures."
+            "description": "The status of the monitor. `active` monitors run on schedule and can be triggered manually. `paused` monitors do not run and must be set back to `active` before triggering. `disabled` monitors are auto-disabled after 10 consecutive authentication failures."
           },
           "search": {
             "$ref": "#/components/schemas/SearchMonitorSearchOutput"
@@ -9349,6 +10564,7 @@
         },
         "required": [
           "id",
+          "type",
           "name",
           "status",
           "search",
@@ -9361,6 +10577,380 @@
           "updatedAt"
         ],
         "additionalProperties": false
+      },
+      "UrlMonitor": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The unique identifier for the monitor"
+          },
+          "type": {
+            "type": "string",
+            "const": "url",
+            "description": "The type of monitor."
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An optional display name"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "paused",
+              "disabled"
+            ],
+            "description": "The status of the monitor. `active` monitors run on schedule and can be triggered manually. `paused` monitors do not run and must be set back to `active` before triggering. `disabled` monitors are auto-disabled after 10 consecutive authentication failures."
+          },
+          "trigger": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SearchMonitorTriggerOutput"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The interval-based schedule for automatic runs. Null if no schedule is set."
+          },
+          "metadata": {
+            "anyOf": [
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Caller-provided key-value metadata for your own tracking."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional key-value metadata for your own tracking. Echoed back in webhook deliveries so you can route updates to systems like Slack."
+          },
+          "webhook": {
+            "$ref": "#/components/schemas/SearchMonitorWebhookOutput"
+          },
+          "nextRunAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the next scheduled run will occur. Null if no trigger is set.",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the monitor was created"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the monitor was last updated"
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2048,
+            "format": "uri",
+            "description": "The HTTP or HTTPS URL to check."
+          },
+          "urls": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2048,
+              "format": "uri",
+              "description": "The HTTP or HTTPS URL to check."
+            },
+            "description": "Unique pages to check, in response order. Send either url or urls, not both.",
+            "uniqueItems": true
+          },
+          "instructions": {
+            "type": "string",
+            "maxLength": 4096,
+            "description": "Only report changes that satisfy these instructions. Omit to report any text change. Up to 4096 characters. Changing instructions starts a new baseline. Changing only outputSchema preserves it."
+          },
+          "outputSchema": {
+            "$ref": "#/components/schemas/SearchMonitorOutputSchemaOutput"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "name",
+          "status",
+          "trigger",
+          "metadata",
+          "webhook",
+          "nextRunAt",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "The unique identifier for the monitor"
+              },
+              "type": {
+                "type": "string",
+                "const": "url",
+                "description": "The type of monitor."
+              },
+              "name": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "An optional display name"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "active",
+                  "paused",
+                  "disabled"
+                ],
+                "description": "The status of the monitor. `active` monitors run on schedule and can be triggered manually. `paused` monitors do not run and must be set back to `active` before triggering. `disabled` monitors are auto-disabled after 10 consecutive authentication failures."
+              },
+              "trigger": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/SearchMonitorTriggerOutput"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The interval-based schedule for automatic runs. Null if no schedule is set."
+              },
+              "metadata": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "description": "Caller-provided key-value metadata for your own tracking."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Optional key-value metadata for your own tracking. Echoed back in webhook deliveries so you can route updates to systems like Slack."
+              },
+              "webhook": {
+                "$ref": "#/components/schemas/SearchMonitorWebhookOutput"
+              },
+              "nextRunAt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "When the next scheduled run will occur. Null if no trigger is set.",
+                "format": "date-time"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "When the monitor was created"
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "When the monitor was last updated"
+              },
+              "url": {
+                "type": "string",
+                "maxLength": 2048,
+                "format": "uri",
+                "description": "The HTTP or HTTPS URL to check."
+              },
+              "instructions": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Only report changes that satisfy these instructions. Omit to report any text change. Up to 4096 characters. Changing instructions starts a new baseline. Changing only outputSchema preserves it."
+              },
+              "outputSchema": {
+                "$ref": "#/components/schemas/SearchMonitorOutputSchemaOutput"
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "name",
+              "status",
+              "trigger",
+              "metadata",
+              "webhook",
+              "nextRunAt",
+              "createdAt",
+              "updatedAt",
+              "url"
+            ],
+            "additionalProperties": false,
+            "id": "UrlMonitor"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "The unique identifier for the monitor"
+              },
+              "type": {
+                "type": "string",
+                "const": "url",
+                "description": "The type of monitor."
+              },
+              "name": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "An optional display name"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "active",
+                  "paused",
+                  "disabled"
+                ],
+                "description": "The status of the monitor. `active` monitors run on schedule and can be triggered manually. `paused` monitors do not run and must be set back to `active` before triggering. `disabled` monitors are auto-disabled after 10 consecutive authentication failures."
+              },
+              "trigger": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/SearchMonitorTriggerOutput"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The interval-based schedule for automatic runs. Null if no schedule is set."
+              },
+              "metadata": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "description": "Caller-provided key-value metadata for your own tracking."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Optional key-value metadata for your own tracking. Echoed back in webhook deliveries so you can route updates to systems like Slack."
+              },
+              "webhook": {
+                "$ref": "#/components/schemas/SearchMonitorWebhookOutput"
+              },
+              "nextRunAt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "When the next scheduled run will occur. Null if no trigger is set.",
+                "format": "date-time"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "When the monitor was created"
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "When the monitor was last updated"
+              },
+              "urls": {
+                "minItems": 1,
+                "maxItems": 100,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 2048,
+                  "format": "uri",
+                  "description": "The HTTP or HTTPS URL to check."
+                },
+                "description": "Unique pages to check, in response order. Send either url or urls, not both.",
+                "uniqueItems": true
+              },
+              "instructions": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Only report changes that satisfy these instructions. Omit to report any text change. Up to 4096 characters. Changing instructions starts a new baseline. Changing only outputSchema preserves it."
+              },
+              "outputSchema": {
+                "$ref": "#/components/schemas/SearchMonitorOutputSchemaOutput"
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "name",
+              "status",
+              "trigger",
+              "metadata",
+              "webhook",
+              "nextRunAt",
+              "createdAt",
+              "updatedAt",
+              "urls"
+            ],
+            "additionalProperties": false,
+            "id": "UrlMonitor"
+          }
+        ]
       },
       "BatchMonitorsResponse": {
         "type": "object",
@@ -9391,7 +10981,7 @@
           },
           "has_more": {
             "type": "boolean",
-            "description": "Whether there are more monitors matching the filter. If `true`, repeat the request to process the next batch."
+            "description": "Whether there are more monitors matching the filter. If `true`, repeat the request to process the next batch (for `pause` or `unpause`, include `filter.status` so each repeat advances past already-updated monitors)."
           }
         },
         "required": [
@@ -9422,7 +11012,14 @@
           "data": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/SearchMonitorRun"
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/SearchMonitorRun"
+                },
+                {
+                  "$ref": "#/components/schemas/UrlMonitorRun"
+                }
+              ]
             },
             "description": "The list of runs"
           },
@@ -9458,6 +11055,11 @@
           "monitorId": {
             "type": "string",
             "description": "The monitor this run belongs to"
+          },
+          "type": {
+            "type": "string",
+            "const": "search",
+            "description": "The type of monitor that produced the run."
           },
           "status": {
             "type": "string",
@@ -9580,6 +11182,7 @@
         "required": [
           "id",
           "monitorId",
+          "type",
           "status",
           "output",
           "failReason",
@@ -9686,6 +11289,365 @@
           }
         },
         "additionalProperties": false
+      },
+      "UrlMonitorRun": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The unique identifier for the run"
+          },
+          "monitorId": {
+            "type": "string",
+            "description": "The monitor this run belongs to"
+          },
+          "type": {
+            "type": "string",
+            "const": "url",
+            "description": "The type of monitor that produced the run."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "running",
+              "completed",
+              "failed",
+              "cancelled"
+            ],
+            "description": "The status of the run"
+          },
+          "output": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UrlChangeOutput"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The output of the run. Null until the run completes."
+          },
+          "failReason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "api_key_invalid",
+                  "insufficient_credits",
+                  "invalid_params",
+                  "rate_limited",
+                  "source_not_available",
+                  "forbidden",
+                  "search_unavailable",
+                  "search_failed",
+                  "internal_error"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The reason the run failed. Null unless status is `failed`. `source_not_available` means the search requested a domain Exa cannot return (remove it from the search), and `forbidden` means the request was otherwise not permitted."
+          },
+          "startedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the run started executing",
+            "format": "date-time"
+          },
+          "completedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the run completed successfully",
+            "format": "date-time"
+          },
+          "failedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the run failed",
+            "format": "date-time"
+          },
+          "cancelledAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the run was cancelled",
+            "format": "date-time"
+          },
+          "durationMs": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Total execution time in milliseconds"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the run was created"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the run was last updated"
+          }
+        },
+        "required": [
+          "id",
+          "monitorId",
+          "type",
+          "status",
+          "output",
+          "failReason",
+          "startedAt",
+          "completedAt",
+          "failedAt",
+          "cancelledAt",
+          "durationMs",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "UrlChangeOutput": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "anyOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "HTTP response status when known. Null when the fetch does not provide an HTTP status."
+                    },
+                    "fetchedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "When this page copy was fetched. Null when the fetch failed without returning a copy."
+                    },
+                    "previousFetchedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "When the baseline copy compared against was fetched. Null on the first check."
+                    },
+                    "hasChange": {
+                      "type": "boolean",
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "tag": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "tag"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "url",
+                    "statusCode",
+                    "fetchedAt",
+                    "previousFetchedAt",
+                    "hasChange"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string"
+                    },
+                    "statusCode": {
+                      "anyOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "HTTP response status when known. Null when the fetch does not provide an HTTP status."
+                    },
+                    "fetchedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "When this page copy was fetched. Null when the fetch failed without returning a copy."
+                    },
+                    "previousFetchedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "When the baseline copy compared against was fetched. Null on the first check."
+                    },
+                    "hasChange": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "content": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {
+                            "$ref": "#/components/schemas/JsonValue"
+                          }
+                        }
+                      ]
+                    },
+                    "diff": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "url",
+                    "statusCode",
+                    "fetchedAt",
+                    "previousFetchedAt",
+                    "hasChange",
+                    "content",
+                    "diff"
+                  ],
+                  "additionalProperties": false
+                }
+              ],
+              "type": "object"
+            }
+          },
+          "hasMore": {
+            "default": false,
+            "type": "boolean"
+          },
+          "nextCursor": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "results",
+          "hasMore",
+          "nextCursor"
+        ],
+        "additionalProperties": false,
+        "examples": [
+          {
+            "results": [
+              {
+                "url": "https://shop.example.com/ipad",
+                "statusCode": 200,
+                "fetchedAt": "2026-11-19T16:00:00Z",
+                "previousFetchedAt": "2026-11-19T10:00:00Z",
+                "hasChange": true,
+                "content": {
+                  "price": 379
+                },
+                "diff": "@@ -1 +1 @@\n-$399\n+$379\n"
+              },
+              {
+                "url": "https://shop.example.com/pencil",
+                "statusCode": null,
+                "fetchedAt": null,
+                "previousFetchedAt": "2026-11-19T10:00:00Z",
+                "hasChange": false,
+                "error": {
+                  "tag": "CRAWL_TIMEOUT"
+                }
+              }
+            ],
+            "hasMore": false,
+            "nextCursor": null
+          }
+        ],
+        "description": "URL check results in target order. Quiet checks and page errors return hasChange: false with no content or diff. Extracted text must be nonblank. Summaries are limited to 4000 characters. Structured content and complete raw diffs are limited to 24 KiB each. Comparisons also fail above 4096 edits or 1 second of computation. These diff limits apply before instruction filtering. Diff-limit errors advance the baseline after reporting the failure. Other fetch or analysis errors preserve the last successful baseline. Runs complete even if every page has an error. Request-level failures fail the run. Follow nextCursor with GET of the same run to read more results."
       },
       "AgentRun": {
         "type": "object",
@@ -10612,7 +12574,14 @@
                 "description": "The type of event"
               },
               "data": {
-                "$ref": "#/components/schemas/SearchMonitor"
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/SearchMonitor"
+                  },
+                  {
+                    "$ref": "#/components/schemas/UrlMonitor"
+                  }
+                ]
               },
               "createdAt": {
                 "type": "string",
@@ -10648,7 +12617,14 @@
                 "description": "The type of event"
               },
               "data": {
-                "$ref": "#/components/schemas/SearchMonitor"
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/SearchMonitor"
+                  },
+                  {
+                    "$ref": "#/components/schemas/UrlMonitor"
+                  }
+                ]
               },
               "createdAt": {
                 "type": "string",
@@ -10684,7 +12660,14 @@
                 "description": "The type of event"
               },
               "data": {
-                "$ref": "#/components/schemas/SearchMonitor"
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/SearchMonitor"
+                  },
+                  {
+                    "$ref": "#/components/schemas/UrlMonitor"
+                  }
+                ]
               },
               "createdAt": {
                 "type": "string",
@@ -10720,7 +12703,14 @@
                 "description": "The type of event"
               },
               "data": {
-                "$ref": "#/components/schemas/SearchMonitorRunEventData"
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/SearchMonitorRunEventData"
+                  },
+                  {
+                    "$ref": "#/components/schemas/UrlMonitorRunEventData"
+                  }
+                ]
               },
               "createdAt": {
                 "type": "string",
@@ -10756,7 +12746,14 @@
                 "description": "The type of event"
               },
               "data": {
-                "$ref": "#/components/schemas/SearchMonitorRunEventData"
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/SearchMonitorRunEventData"
+                  },
+                  {
+                    "$ref": "#/components/schemas/UrlMonitorRunEventData"
+                  }
+                ]
               },
               "createdAt": {
                 "type": "string",
@@ -10786,6 +12783,11 @@
           "monitorId": {
             "type": "string",
             "description": "The monitor this run belongs to"
+          },
+          "type": {
+            "type": "string",
+            "const": "search",
+            "description": "The type of monitor that produced the run."
           },
           "status": {
             "type": "string",
@@ -10926,6 +12928,177 @@
         "required": [
           "id",
           "monitorId",
+          "type",
+          "status",
+          "output",
+          "failReason",
+          "startedAt",
+          "completedAt",
+          "failedAt",
+          "cancelledAt",
+          "durationMs",
+          "createdAt",
+          "updatedAt",
+          "metadata"
+        ],
+        "additionalProperties": false
+      },
+      "UrlMonitorRunEventData": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The unique identifier for the run"
+          },
+          "monitorId": {
+            "type": "string",
+            "description": "The monitor this run belongs to"
+          },
+          "type": {
+            "type": "string",
+            "const": "url",
+            "description": "The type of monitor that produced the run."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "running",
+              "completed",
+              "failed",
+              "cancelled"
+            ],
+            "description": "The status of the run"
+          },
+          "output": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UrlChangeOutput"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The output of the run. Null until the run completes."
+          },
+          "failReason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "api_key_invalid",
+                  "insufficient_credits",
+                  "invalid_params",
+                  "rate_limited",
+                  "source_not_available",
+                  "forbidden",
+                  "search_unavailable",
+                  "search_failed",
+                  "internal_error"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The reason the run failed. Null unless status is `failed`. `source_not_available` means the search requested a domain Exa cannot return (remove it from the search), and `forbidden` means the request was otherwise not permitted."
+          },
+          "startedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the run started executing",
+            "format": "date-time"
+          },
+          "completedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the run completed successfully",
+            "format": "date-time"
+          },
+          "failedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the run failed",
+            "format": "date-time"
+          },
+          "cancelledAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the run was cancelled",
+            "format": "date-time"
+          },
+          "durationMs": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Total execution time in milliseconds"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the run was created"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the run was last updated"
+          },
+          "metadata": {
+            "anyOf": [
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Caller-provided key-value metadata for your own tracking."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The metadata of the monitor that produced the run. Null when the monitor has none."
+          }
+        },
+        "required": [
+          "id",
+          "monitorId",
+          "type",
           "status",
           "output",
           "failReason",
