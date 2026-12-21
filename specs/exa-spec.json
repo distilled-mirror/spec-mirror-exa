@@ -9044,6 +9044,10 @@
             ],
             "description": "An opaque ID your platform assigns to the end user this request is made for, such as a UUID. Lets Exa attribute usage to that end user rather than your whole team. Must not contain personal information such as an email address, phone number, username, or name. Hash such values before sending them. 1 to 64 characters: letters, digits, underscores, and hyphens. Retained even when your team has Zero Data Retention enabled. Does not affect results.",
             "example": "7f3a9c52-1d4e-4b8a-9e60-2c5d8a1f0b37"
+          },
+          "browse": {
+            "type": "boolean",
+            "description": "Lets the Agent use a cloud browser during the run when search and page contents can't answer. Only used with `auto` and `ultra` effort. Off by default."
           }
         },
         "required": [
@@ -12086,6 +12090,11 @@
           },
           "dataSources": {
             "$ref": "#/components/schemas/AgentDataSourceCost"
+          },
+          "browse": {
+            "description": "USD billed for the Agent's browser use, included in `total`. Present only when the run recorded browser spend, which can include a failed or timed-out browser attempt.",
+            "type": "number",
+            "minimum": 0
           }
         },
         "required": [
