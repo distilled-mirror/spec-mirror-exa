@@ -5221,7 +5221,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "Only links with a published date after this will be returned. Must be specified in ISO 8601 format.",
+                "description": "Only links with a published date after this will be returned. Must be specified in ISO 8601 format. For recency, put the time period in the query.",
                 "format": "date-time"
               },
               {
@@ -5387,13 +5387,20 @@
                   "personal site",
                   "financial report",
                   "people"
-                ],
-                "description": "A data category to focus on. Other strings are accepted and used as category hints. `people` and `company` return higher-quality people profiles and company pages. `publication` returns scholarly publications such as research papers, preprints, and journal articles, with metadata like authors, venue, and citations. `company` and `people` do not support `startPublishedDate` or `endPublishedDate`, and `people` also does not support `excludeDomains`. Requests that set an unsupported filter return a 400 error."
+                ]
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Legacy. Use `query` instead. Focuses results on one kind of page. In new integrations, describe the kind of page you want in the query, such as \"10-K filings\" or \"peer-reviewed papers\". `company` and `people` do not support `startPublishedDate` or `endPublishedDate`, and `people` also does not support `excludeDomains`. Requests that set an unsupported filter return a 400 error.",
+            "x-exa-lifecycle": "legacy",
+            "x-exa-replacement": "query",
+            "x-mint": {
+              "post": [
+                "Legacy"
+              ]
+            }
           },
           "userLocation": {
             "anyOf": [
@@ -7377,13 +7384,13 @@
                   "personal site",
                   "financial report",
                   "people"
-                ],
-                "description": "A data category to focus on. Other strings are accepted and used as category hints. `people` and `company` return higher-quality people profiles and company pages. `publication` returns scholarly publications such as research papers, preprints, and journal articles, with metadata like authors, venue, and citations. With `company` or `people`, domain, URL, published-date, and text filters are ignored."
+                ]
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Focuses results on one kind of page. With `company` or `people`, domain, URL, published-date, and text filters are ignored."
           },
           "excludeSourceDomain": {
             "anyOf": [
