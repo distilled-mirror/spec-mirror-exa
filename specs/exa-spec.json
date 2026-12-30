@@ -2559,6 +2559,3388 @@
         }
       }
     },
+    "/admin/api-keys": {
+      "post": {
+        "operationId": "createApiKey",
+        "summary": "Create an API key",
+        "description": "Create a team API key, with the settings sent. The response is the only time the `secret` is returned. A retry with the same `Idempotency-Key` and the same request returns the original response without `secret`. To get a new secret, rotate the key. Requires an admin key.\n\nBeta: requires the `Exa-Beta: admin-api-2026-12-09` request header.\n\nRequired permission: API keys: Write",
+        "tags": [
+          "API Keys"
+        ],
+        "security": [
+          {
+            "adminKey": []
+          },
+          {
+            "adminBearer": []
+          }
+        ],
+        "x-exa-lifecycle": "beta",
+        "x-exa-beta-flag": "admin-api-2026-12-09",
+        "x-exa-requires": "api_keys_write",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/V1PrintableIdempotencyKeyHeaderMax255"
+          },
+          {
+            "$ref": "#/components/parameters/AdminApiBetaHeader"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateApiKeyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiKeyWithSecret"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_REQUEST` when the request is invalid. `error.details` lists the failing fields.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ValidationError"
+                },
+                "examples": {
+                  "INVALID_REQUEST": {
+                    "summary": "The Exa-Beta header doesn't include admin-api-2026-12-09",
+                    "value": {
+                      "requestId": "b5947044c4b78efa9552a7c89b306d95",
+                      "error": {
+                        "code": "INVALID_REQUEST",
+                        "message": "'Admin API' is in beta. Send the 'Exa-Beta: admin-api-2026-12-09' request header to use it. Docs: https://exa.ai/docs/reference/admin/api-keys",
+                        "details": [
+                          {
+                            "path": "",
+                            "code": "INVALID_VALUE",
+                            "message": "'Admin API' is in beta. Send the 'Exa-Beta: admin-api-2026-12-09' request header to use it. Docs: https://exa.ai/docs/reference/admin/api-keys"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`INVALID_API_KEY` when the API key is missing or invalid.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Nothing was created: the admin key lacks a permission, or an integration manages the team's keys.\n\n- `PERMISSION_DENIED`: the key isn't an admin key or lacks the permission\n- `MANAGED_KEY`: an integration manages the team's keys",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                },
+                "examples": {
+                  "MANAGED_KEY": {
+                    "summary": "An integration manages the team's API keys. Create them there",
+                    "value": {
+                      "requestId": "b5947044c4b78efa9552a7c89b306d95",
+                      "error": {
+                        "code": "MANAGED_KEY",
+                        "message": "This team's API keys are managed by the Vercel integration and can't be created through the Admin API. Manage them from your Vercel project."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Nothing was created: the request conflicts with the team's state.\n\n- `BUDGETS_NOT_ENABLED`: key budgets are off\n- `TEAM_BUDGET_SET`: the team has a team budget\n- `KEY_LIMIT_REACHED`: the team has the maximum number of keys\n- `IDEMPOTENCY_KEY_REUSED`: the Idempotency-Key was used for a different request\n- `CONFLICT`: a concurrent change. Retry or re-read\n- `REGION_UNAVAILABLE`: the team's keys are in another region",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                },
+                "examples": {
+                  "KEY_LIMIT_REACHED": {
+                    "summary": "The team has the maximum number of keys",
+                    "value": {
+                      "requestId": "b5947044c4b78efa9552a7c89b306d95",
+                      "error": {
+                        "code": "KEY_LIMIT_REACHED",
+                        "message": "The team holds its most API keys. Nothing was created."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMIT_EXCEEDED` when the team exceeds the Admin API's 10 requests per second. Retry after the `Retry-After` seconds.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL_ERROR` for an unexpected server error.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`SERVICE_UNAVAILABLE` when the service is temporarily unavailable, so the write may or may not have been performed. Retry with the same `Idempotency-Key` after the `Retry-After` seconds.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "`TIMEOUT_ERROR` when the request timed out, so the write may or may not have been performed. Retry with the same `Idempotency-Key` the request sent, so the write is never performed twice.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "listApiKeys",
+        "summary": "List API keys",
+        "description": "List your team's API keys with cursor pagination. These endpoints cover your team's regular API keys. Admin keys aren't listed or managed here and return `404`. Manage them in the dashboard. Deleted keys are never listed, and secrets are never returned. Requires an admin key.\n\nBeta: requires the `Exa-Beta: admin-api-2026-12-09` request header.\n\nRequired permission: API keys: Read",
+        "tags": [
+          "API Keys"
+        ],
+        "security": [
+          {
+            "adminKey": []
+          },
+          {
+            "adminBearer": []
+          }
+        ],
+        "x-exa-lifecycle": "beta",
+        "x-exa-beta-flag": "admin-api-2026-12-09",
+        "x-exa-requires": "api_keys_read",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "Number of keys per page, from 1 to 100. Defaults to 50.",
+              "default": 50
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string",
+              "description": "Opaque cursor from the previous page's `nextCursor`. Omit it for the first page."
+            }
+          },
+          {
+            "$ref": "#/components/parameters/AdminApiBetaHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiKeyList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_REQUEST` when the request is invalid. `error.details` lists the failing fields.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ValidationError"
+                },
+                "examples": {
+                  "INVALID_REQUEST": {
+                    "summary": "The Exa-Beta header doesn't include admin-api-2026-12-09",
+                    "value": {
+                      "requestId": "b5947044c4b78efa9552a7c89b306d95",
+                      "error": {
+                        "code": "INVALID_REQUEST",
+                        "message": "'Admin API' is in beta. Send the 'Exa-Beta: admin-api-2026-12-09' request header to use it. Docs: https://exa.ai/docs/reference/admin/api-keys",
+                        "details": [
+                          {
+                            "path": "",
+                            "code": "INVALID_VALUE",
+                            "message": "'Admin API' is in beta. Send the 'Exa-Beta: admin-api-2026-12-09' request header to use it. Docs: https://exa.ai/docs/reference/admin/api-keys"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`INVALID_API_KEY` when the API key is missing or invalid.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`PERMISSION_DENIED` when the API key is not an admin key or lacks a permission this operation requires.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`REGION_UNAVAILABLE` when the team's API keys are stored in another region, so this region cannot manage them.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMIT_EXCEEDED` when the team exceeds the Admin API's 10 requests per second. Retry after the `Retry-After` seconds.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL_ERROR` for an unexpected server error.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`SERVICE_UNAVAILABLE` when the service or the gateway is temporarily unavailable. The request was not processed. Retry after the `Retry-After` seconds.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "`TIMEOUT_ERROR` when the request timed out. Retry.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/api-keys/{id}": {
+      "get": {
+        "operationId": "getApiKey",
+        "summary": "Get an API key",
+        "description": "Retrieve one of your team's API keys by ID. These endpoints cover your team's regular API keys. Admin keys aren't listed or managed here and return `404`. Manage them in the dashboard. The secret is never returned. Requires an admin key.\n\nBeta: requires the `Exa-Beta: admin-api-2026-12-09` request header.\n\nRequired permission: API keys: Read",
+        "tags": [
+          "API Keys"
+        ],
+        "security": [
+          {
+            "adminKey": []
+          },
+          {
+            "adminBearer": []
+          }
+        ],
+        "x-exa-lifecycle": "beta",
+        "x-exa-beta-flag": "admin-api-2026-12-09",
+        "x-exa-requires": "api_keys_read",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "description": "API key ID, exactly as a key's `id` returns it. Treat it as opaque. 1 to 128 characters."
+            },
+            "required": true,
+            "description": "API key ID, exactly as a key's `id` returns it. Treat it as opaque. 1 to 128 characters."
+          },
+          {
+            "$ref": "#/components/parameters/AdminApiBetaHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiKey"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_REQUEST` when the request is invalid. `error.details` lists the failing fields.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ValidationError"
+                },
+                "examples": {
+                  "INVALID_REQUEST": {
+                    "summary": "The Exa-Beta header doesn't include admin-api-2026-12-09",
+                    "value": {
+                      "requestId": "b5947044c4b78efa9552a7c89b306d95",
+                      "error": {
+                        "code": "INVALID_REQUEST",
+                        "message": "'Admin API' is in beta. Send the 'Exa-Beta: admin-api-2026-12-09' request header to use it. Docs: https://exa.ai/docs/reference/admin/api-keys",
+                        "details": [
+                          {
+                            "path": "",
+                            "code": "INVALID_VALUE",
+                            "message": "'Admin API' is in beta. Send the 'Exa-Beta: admin-api-2026-12-09' request header to use it. Docs: https://exa.ai/docs/reference/admin/api-keys"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`INVALID_API_KEY` when the API key is missing or invalid.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`PERMISSION_DENIED` when the API key is not an admin key or lacks a permission this operation requires.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`NOT_FOUND` when no API key with this ID exists in your team, or it was deleted.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`REGION_UNAVAILABLE` when the team's API keys are stored in another region, so this region cannot manage them.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMIT_EXCEEDED` when the team exceeds the Admin API's 10 requests per second. Retry after the `Retry-After` seconds.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL_ERROR` for an unexpected server error.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`SERVICE_UNAVAILABLE` when the service or the gateway is temporarily unavailable. The request was not processed. Retry after the `Retry-After` seconds.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "`TIMEOUT_ERROR` when the request timed out. Retry.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateApiKey",
+        "summary": "Update an API key",
+        "description": "Change the fields sent and leave the rest unchanged. Send at least one field. Requires an admin key.\n\nBeta: requires the `Exa-Beta: admin-api-2026-12-09` request header.\n\nRequired permission: API keys: Write",
+        "tags": [
+          "API Keys"
+        ],
+        "security": [
+          {
+            "adminKey": []
+          },
+          {
+            "adminBearer": []
+          }
+        ],
+        "x-exa-lifecycle": "beta",
+        "x-exa-beta-flag": "admin-api-2026-12-09",
+        "x-exa-requires": "api_keys_write",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "description": "API key ID, exactly as a key's `id` returns it. Treat it as opaque. 1 to 128 characters."
+            },
+            "required": true,
+            "description": "API key ID, exactly as a key's `id` returns it. Treat it as opaque. 1 to 128 characters."
+          },
+          {
+            "$ref": "#/components/parameters/V1PrintableIdempotencyKeyHeaderMax255"
+          },
+          {
+            "$ref": "#/components/parameters/AdminApiBetaHeader"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateApiKeyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiKey"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_REQUEST` when the request is invalid. `error.details` lists the failing fields.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ValidationError"
+                },
+                "examples": {
+                  "INVALID_REQUEST": {
+                    "summary": "The Exa-Beta header doesn't include admin-api-2026-12-09",
+                    "value": {
+                      "requestId": "b5947044c4b78efa9552a7c89b306d95",
+                      "error": {
+                        "code": "INVALID_REQUEST",
+                        "message": "'Admin API' is in beta. Send the 'Exa-Beta: admin-api-2026-12-09' request header to use it. Docs: https://exa.ai/docs/reference/admin/api-keys",
+                        "details": [
+                          {
+                            "path": "",
+                            "code": "INVALID_VALUE",
+                            "message": "'Admin API' is in beta. Send the 'Exa-Beta: admin-api-2026-12-09' request header to use it. Docs: https://exa.ai/docs/reference/admin/api-keys"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`INVALID_API_KEY` when the API key is missing or invalid.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Nothing changed: the admin key lacks a permission, or an integration manages the key.\n\n- `PERMISSION_DENIED`: the key isn't an admin key or lacks the permission\n- `MANAGED_KEY`: an integration manages the key",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                },
+                "examples": {
+                  "MANAGED_KEY": {
+                    "summary": "An integration manages the key. Change it there",
+                    "value": {
+                      "requestId": "b5947044c4b78efa9552a7c89b306d95",
+                      "error": {
+                        "code": "MANAGED_KEY",
+                        "message": "This API key is managed by the Vercel integration and can't be changed through the Admin API. Manage it from your Vercel project."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`NOT_FOUND` when no API key with this ID exists in your team, or it was deleted.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Nothing changed: the request conflicts with the key's or the team's state.\n\n- `KEY_DISABLED`: the key is disabled or expired\n- `BUDGETS_NOT_ENABLED`: key budgets are off when `budgetDollars` changes the key's budget\n- `TEAM_BUDGET_SET`: the team has a team budget when `budgetDollars` sets a non-null key budget\n- `IDEMPOTENCY_KEY_REUSED`: the Idempotency-Key was used for a different request\n- `CONFLICT`: a concurrent change. Retry or re-read\n- `REGION_UNAVAILABLE`: the team's keys are in another region",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                },
+                "examples": {
+                  "KEY_DISABLED": {
+                    "summary": "The key is disabled or expired and can't be changed. Create a new key",
+                    "value": {
+                      "requestId": "b5947044c4b78efa9552a7c89b306d95",
+                      "error": {
+                        "code": "KEY_DISABLED",
+                        "message": "This API key is disabled or expired and can't be changed. Create a new key."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMIT_EXCEEDED` when the team exceeds the Admin API's 10 requests per second. Retry after the `Retry-After` seconds.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL_ERROR` for an unexpected server error.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`SERVICE_UNAVAILABLE` when the service is temporarily unavailable, so the write may or may not have been performed. Retry with the same `Idempotency-Key` after the `Retry-After` seconds.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "`TIMEOUT_ERROR` when the request timed out, so the write may or may not have been performed. Retry with the same `Idempotency-Key` the request sent, so the write is never performed twice.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteApiKey",
+        "summary": "Delete an API key",
+        "description": "Delete an API key. Requests with it are refused within seconds, and it is no longer listed or readable. A disabled or expired key can be deleted. A retry with the same `Idempotency-Key` returns the original confirmation, and a later delete of the same key returns `404`. Requires an admin key.\n\nBeta: requires the `Exa-Beta: admin-api-2026-12-09` request header.\n\nRequired permission: API keys: Delete",
+        "tags": [
+          "API Keys"
+        ],
+        "security": [
+          {
+            "adminKey": []
+          },
+          {
+            "adminBearer": []
+          }
+        ],
+        "x-exa-lifecycle": "beta",
+        "x-exa-beta-flag": "admin-api-2026-12-09",
+        "x-exa-requires": "api_keys_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "description": "API key ID, exactly as a key's `id` returns it. Treat it as opaque. 1 to 128 characters."
+            },
+            "required": true,
+            "description": "API key ID, exactly as a key's `id` returns it. Treat it as opaque. 1 to 128 characters."
+          },
+          {
+            "$ref": "#/components/parameters/V1PrintableIdempotencyKeyHeaderMax255"
+          },
+          {
+            "$ref": "#/components/parameters/AdminApiBetaHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletedApiKey"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_REQUEST` when the request is invalid. `error.details` lists the failing fields.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ValidationError"
+                },
+                "examples": {
+                  "INVALID_REQUEST": {
+                    "summary": "The Exa-Beta header doesn't include admin-api-2026-12-09",
+                    "value": {
+                      "requestId": "b5947044c4b78efa9552a7c89b306d95",
+                      "error": {
+                        "code": "INVALID_REQUEST",
+                        "message": "'Admin API' is in beta. Send the 'Exa-Beta: admin-api-2026-12-09' request header to use it. Docs: https://exa.ai/docs/reference/admin/api-keys",
+                        "details": [
+                          {
+                            "path": "",
+                            "code": "INVALID_VALUE",
+                            "message": "'Admin API' is in beta. Send the 'Exa-Beta: admin-api-2026-12-09' request header to use it. Docs: https://exa.ai/docs/reference/admin/api-keys"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`INVALID_API_KEY` when the API key is missing or invalid.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Nothing was deleted: the admin key lacks a permission, or an integration manages the key.\n\n- `PERMISSION_DENIED`: the key isn't an admin key or lacks the permission\n- `MANAGED_KEY`: an integration manages the key",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                },
+                "examples": {
+                  "MANAGED_KEY": {
+                    "summary": "An integration manages the key. Delete it there",
+                    "value": {
+                      "requestId": "b5947044c4b78efa9552a7c89b306d95",
+                      "error": {
+                        "code": "MANAGED_KEY",
+                        "message": "This API key is managed by the Vercel integration and can't be deleted through the Admin API. Manage it from your Vercel project."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`NOT_FOUND` when no API key with this ID exists in your team, or it was deleted.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Nothing was deleted: the request conflicts with the key's or the team's state.\n\n- `KEY_IN_USE`: a search monitor uses the key\n- `IDEMPOTENCY_KEY_REUSED`: the Idempotency-Key was used for a different request\n- `CONFLICT`: a concurrent change. Retry or re-read\n- `REGION_UNAVAILABLE`: the team's keys are in another region",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                },
+                "examples": {
+                  "KEY_IN_USE": {
+                    "summary": "A search monitor uses the key. Move the monitor to another key or delete it first",
+                    "value": {
+                      "requestId": "b5947044c4b78efa9552a7c89b306d95",
+                      "error": {
+                        "code": "KEY_IN_USE",
+                        "message": "A search monitor still uses this key. Move the monitor to another key or delete it, then delete the key."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMIT_EXCEEDED` when the team exceeds the Admin API's 10 requests per second. Retry after the `Retry-After` seconds.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL_ERROR` for an unexpected server error.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`SERVICE_UNAVAILABLE` when the service is temporarily unavailable, so the write may or may not have been performed. Retry with the same `Idempotency-Key` after the `Retry-After` seconds.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "`TIMEOUT_ERROR` when the request timed out, so the write may or may not have been performed. Retry with the same `Idempotency-Key` the request sent, so the write is never performed twice.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/api-keys/{id}/rotate": {
+      "post": {
+        "operationId": "rotateApiKey",
+        "summary": "Rotate an API key",
+        "description": "Replace an API key's current secret with a new one. The key keeps its ID, settings and history. The secret it had becomes its previous secret and keeps working for `gracePeriodSeconds`.\n\nThe response is the only time the new `secret` is returned. A retry with the same `Idempotency-Key` and the same request returns the original response without `secret`. If you lose it, rotate again with `gracePeriodSeconds: 0`. Requires an admin key.\n\nBeta: requires the `Exa-Beta: admin-api-2026-12-09` request header.\n\nRequired permission: API keys: Write",
+        "tags": [
+          "API Keys"
+        ],
+        "security": [
+          {
+            "adminKey": []
+          },
+          {
+            "adminBearer": []
+          }
+        ],
+        "x-exa-lifecycle": "beta",
+        "x-exa-beta-flag": "admin-api-2026-12-09",
+        "x-exa-requires": "api_keys_write",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "description": "API key ID, exactly as a key's `id` returns it. Treat it as opaque. 1 to 128 characters."
+            },
+            "required": true,
+            "description": "API key ID, exactly as a key's `id` returns it. Treat it as opaque. 1 to 128 characters."
+          },
+          {
+            "$ref": "#/components/parameters/V1PrintableIdempotencyKeyHeaderMax255"
+          },
+          {
+            "$ref": "#/components/parameters/AdminApiBetaHeader"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RotateApiKeyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiKeyWithSecret"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_REQUEST` when the request is invalid. `error.details` lists the failing fields.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ValidationError"
+                },
+                "examples": {
+                  "INVALID_REQUEST": {
+                    "summary": "The Exa-Beta header doesn't include admin-api-2026-12-09",
+                    "value": {
+                      "requestId": "b5947044c4b78efa9552a7c89b306d95",
+                      "error": {
+                        "code": "INVALID_REQUEST",
+                        "message": "'Admin API' is in beta. Send the 'Exa-Beta: admin-api-2026-12-09' request header to use it. Docs: https://exa.ai/docs/reference/admin/api-keys",
+                        "details": [
+                          {
+                            "path": "",
+                            "code": "INVALID_VALUE",
+                            "message": "'Admin API' is in beta. Send the 'Exa-Beta: admin-api-2026-12-09' request header to use it. Docs: https://exa.ai/docs/reference/admin/api-keys"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`INVALID_API_KEY` when the API key is missing or invalid.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Nothing changed: the admin key lacks a permission, or an integration manages the key.\n\n- `PERMISSION_DENIED`: the key isn't an admin key or lacks the permission\n- `MANAGED_KEY`: an integration manages the key",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                },
+                "examples": {
+                  "MANAGED_KEY": {
+                    "summary": "An integration manages the key. Change it there",
+                    "value": {
+                      "requestId": "b5947044c4b78efa9552a7c89b306d95",
+                      "error": {
+                        "code": "MANAGED_KEY",
+                        "message": "This API key is managed by the Vercel integration and can't be changed through the Admin API. Manage it from your Vercel project."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`NOT_FOUND` when no API key with this ID exists in your team, or it was deleted.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Nothing changed: the request conflicts with the key's or the team's state.\n\n- `KEY_DISABLED`: the key is disabled or expired\n- `PREVIOUS_SECRET_ACTIVE`: `gracePeriodSeconds` is above `0` and the key's previous secret still works\n- `IDEMPOTENCY_KEY_REUSED`: the Idempotency-Key was used for a different request\n- `CONFLICT`: a concurrent change. Retry or re-read\n- `REGION_UNAVAILABLE`: the team's keys are in another region",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                },
+                "examples": {
+                  "PREVIOUS_SECRET_ACTIVE": {
+                    "summary": "The previous secret still works, so the key can't be rotated with a grace period",
+                    "value": {
+                      "requestId": "b5947044c4b78efa9552a7c89b306d95",
+                      "error": {
+                        "code": "PREVIOUS_SECRET_ACTIVE",
+                        "message": "The key's previous secret still works, so the key can't be rotated with a grace period. Nothing changed. To replace a lost secret, rotate with gracePeriodSeconds 0, which leaves the previous secret working. Otherwise, wait until previousSecret.expiresAt, or revoke the previous secret once nothing uses it."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMIT_EXCEEDED` when the team exceeds the Admin API's 10 requests per second. Retry after the `Retry-After` seconds.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL_ERROR` for an unexpected server error.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`SERVICE_UNAVAILABLE` when the service is temporarily unavailable, so the write may or may not have been performed. Retry with the same `Idempotency-Key` after the `Retry-After` seconds.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "`TIMEOUT_ERROR` when the request timed out, so the write may or may not have been performed. Retry with the same `Idempotency-Key` the request sent, so the write is never performed twice.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/api-keys/{id}/revoke-previous": {
+      "post": {
+        "operationId": "revokePreviousApiKeySecret",
+        "summary": "Revoke an API key's previous secret",
+        "description": "End a rotation's grace period now. The previous secret stops working within seconds, and the current secret is unaffected. Calling it with no previous secret in its grace period changes nothing. Requires an admin key.\n\nBeta: requires the `Exa-Beta: admin-api-2026-12-09` request header.\n\nRequired permission: API keys: Write",
+        "tags": [
+          "API Keys"
+        ],
+        "security": [
+          {
+            "adminKey": []
+          },
+          {
+            "adminBearer": []
+          }
+        ],
+        "x-exa-lifecycle": "beta",
+        "x-exa-beta-flag": "admin-api-2026-12-09",
+        "x-exa-requires": "api_keys_write",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "description": "API key ID, exactly as a key's `id` returns it. Treat it as opaque. 1 to 128 characters."
+            },
+            "required": true,
+            "description": "API key ID, exactly as a key's `id` returns it. Treat it as opaque. 1 to 128 characters."
+          },
+          {
+            "$ref": "#/components/parameters/V1PrintableIdempotencyKeyHeaderMax255"
+          },
+          {
+            "$ref": "#/components/parameters/AdminApiBetaHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiKey"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_REQUEST` when the request is invalid. `error.details` lists the failing fields.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ValidationError"
+                },
+                "examples": {
+                  "INVALID_REQUEST": {
+                    "summary": "The Exa-Beta header doesn't include admin-api-2026-12-09",
+                    "value": {
+                      "requestId": "b5947044c4b78efa9552a7c89b306d95",
+                      "error": {
+                        "code": "INVALID_REQUEST",
+                        "message": "'Admin API' is in beta. Send the 'Exa-Beta: admin-api-2026-12-09' request header to use it. Docs: https://exa.ai/docs/reference/admin/api-keys",
+                        "details": [
+                          {
+                            "path": "",
+                            "code": "INVALID_VALUE",
+                            "message": "'Admin API' is in beta. Send the 'Exa-Beta: admin-api-2026-12-09' request header to use it. Docs: https://exa.ai/docs/reference/admin/api-keys"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`INVALID_API_KEY` when the API key is missing or invalid.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Nothing changed: the admin key lacks a permission, or an integration manages the key.\n\n- `PERMISSION_DENIED`: the key isn't an admin key or lacks the permission\n- `MANAGED_KEY`: an integration manages the key",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                },
+                "examples": {
+                  "MANAGED_KEY": {
+                    "summary": "An integration manages the key. Change it there",
+                    "value": {
+                      "requestId": "b5947044c4b78efa9552a7c89b306d95",
+                      "error": {
+                        "code": "MANAGED_KEY",
+                        "message": "This API key is managed by the Vercel integration and can't be changed through the Admin API. Manage it from your Vercel project."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`NOT_FOUND` when no API key with this ID exists in your team, or it was deleted.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Nothing changed: the request conflicts with the key's or the team's state.\n\n- `KEY_DISABLED`: the key is disabled or expired\n- `IDEMPOTENCY_KEY_REUSED`: the Idempotency-Key was used for a different request\n- `CONFLICT`: a concurrent change. Retry or re-read\n- `REGION_UNAVAILABLE`: the team's keys are in another region",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                },
+                "examples": {
+                  "KEY_DISABLED": {
+                    "summary": "The key is disabled or expired and can't be changed. Create a new key",
+                    "value": {
+                      "requestId": "b5947044c4b78efa9552a7c89b306d95",
+                      "error": {
+                        "code": "KEY_DISABLED",
+                        "message": "This API key is disabled or expired and can't be changed. Create a new key."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMIT_EXCEEDED` when the team exceeds the Admin API's 10 requests per second. Retry after the `Retry-After` seconds.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL_ERROR` for an unexpected server error.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`SERVICE_UNAVAILABLE` when the service is temporarily unavailable, so the write may or may not have been performed. Retry with the same `Idempotency-Key` after the `Retry-After` seconds.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "`TIMEOUT_ERROR` when the request timed out, so the write may or may not have been performed. Retry with the same `Idempotency-Key` the request sent, so the write is never performed twice.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/usage": {
+      "get": {
+        "operationId": "getUsage",
+        "summary": "Get request volume",
+        "description": "Daily request counts for your team, grouped by product, actor or both, and filtered by either, with cursor pagination. An actor is the user or API key that made the requests. Days are Pacific calendar days (America/Los_Angeles), the billing calendar `GET /admin/costs` uses, so usage and costs over the same window cover identical periods. Each row's `startTime` and `endTime` give its exact span. Data starts on 2026-07-01. Requires an admin key.\n\nBeta: requires the `Exa-Beta: admin-api-2026-12-09` request header.\n\nRequired permission: Usage: Read",
+        "tags": [
+          "Usage"
+        ],
+        "security": [
+          {
+            "adminKey": []
+          },
+          {
+            "adminBearer": []
+          }
+        ],
+        "x-exa-lifecycle": "beta",
+        "x-exa-beta-flag": "admin-api-2026-12-09",
+        "x-exa-requires": "usage_read",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "startDate",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "description": "First day of the window, inclusive, as `YYYY-MM-DD` in Pacific time (America/Los_Angeles), the billing calendar costs use, so usage and costs over the same window cover identical periods. Data starts on 2026-07-01, and an earlier day is refused with `400`.",
+              "format": "date"
+            },
+            "required": true,
+            "description": "First day of the window, inclusive, as `YYYY-MM-DD` in Pacific time (America/Los_Angeles), the billing calendar costs use, so usage and costs over the same window cover identical periods. Data starts on 2026-07-01, and an earlier day is refused with `400`."
+          },
+          {
+            "in": "query",
+            "name": "endDate",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "description": "Last day of the window, inclusive, as `YYYY-MM-DD` in Pacific time (America/Los_Angeles), the billing calendar costs use, so usage and costs over the same window cover identical periods. The window spans 1 to 180 days.",
+              "format": "date"
+            },
+            "required": true,
+            "description": "Last day of the window, inclusive, as `YYYY-MM-DD` in Pacific time (America/Los_Angeles), the billing calendar costs use, so usage and costs over the same window cover identical periods. The window spans 1 to 180 days."
+          },
+          {
+            "in": "query",
+            "name": "groupBy",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "product",
+                  "actor"
+                ],
+                "description": "A dimension to group by. This is a CLOSED enum: the listed values are exhaustive."
+              },
+              "description": "Dimensions to group rows by, each at most once. Every row carries `actor`, which is `null` when not grouped by it, and carries `product` only when grouped by it. Omit for one team total per day. Repeat the parameter once per dimension.",
+              "uniqueItems": true
+            }
+          },
+          {
+            "in": "query",
+            "name": "products",
+            "schema": {
+              "maxItems": 500,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "search",
+                  "deepSearch",
+                  "contents",
+                  "answer",
+                  "context",
+                  "agent",
+                  "research"
+                ],
+                "description": "A product. This is a CLOSED enum: the listed values are exhaustive."
+              },
+              "description": "Only these products. At most 500 values. Repeat the parameter once per value."
+            }
+          },
+          {
+            "in": "query",
+            "name": "actorIds",
+            "schema": {
+              "maxItems": 500,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "description": "An actor's `id` exactly as rows return it, of 1 to 128 characters. Treat it as opaque."
+              },
+              "description": "Only requests made by these actors, each named by the `id` its rows return. Each is a user ID or an API key ID. IDs of both kinds can be mixed, and a request matches when its actor's ID is any of them. Requests no actor can be attributed to never match. At most 500 values. Repeat the parameter once per value."
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "description": "Rows per page, from 1 to 10000. Defaults to 10000.",
+              "default": 10000
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string",
+              "description": "Opaque cursor from the previous page's `nextCursor`. Omit it for the first page."
+            }
+          },
+          {
+            "$ref": "#/components/parameters/AdminApiBetaHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Usage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_REQUEST` when the request is invalid. `error.details` lists the failing fields.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ValidationError"
+                },
+                "examples": {
+                  "INVALID_REQUEST": {
+                    "summary": "The Exa-Beta header doesn't include admin-api-2026-12-09",
+                    "value": {
+                      "requestId": "b5947044c4b78efa9552a7c89b306d95",
+                      "error": {
+                        "code": "INVALID_REQUEST",
+                        "message": "'Admin API' is in beta. Send the 'Exa-Beta: admin-api-2026-12-09' request header to use it. Docs: https://exa.ai/docs/reference/admin/api-keys",
+                        "details": [
+                          {
+                            "path": "",
+                            "code": "INVALID_VALUE",
+                            "message": "'Admin API' is in beta. Send the 'Exa-Beta: admin-api-2026-12-09' request header to use it. Docs: https://exa.ai/docs/reference/admin/api-keys"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`INVALID_API_KEY` when the API key is missing or invalid.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`PERMISSION_DENIED` when the API key is not an admin key or lacks a permission this operation requires.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`REGION_UNAVAILABLE` when the team's data is stored in another region, so this region cannot serve it.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMIT_EXCEEDED` when the team exceeds the Admin API's 10 requests per second. Retry after the `Retry-After` seconds.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL_ERROR` for an unexpected server error.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`SERVICE_UNAVAILABLE` when the service or the gateway is temporarily unavailable. The request was not processed. Retry after the `Retry-After` seconds.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "`TIMEOUT_ERROR` when the request timed out. Retry.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/billing/balance": {
+      "get": {
+        "operationId": "getBalance",
+        "summary": "Get the balance",
+        "description": "Your team's remaining prepaid credit. Requires an admin key.\n\nBeta: requires the `Exa-Beta: admin-api-2026-12-09` request header.\n\nRequired permission: Billing: Read",
+        "tags": [
+          "Billing"
+        ],
+        "security": [
+          {
+            "adminKey": []
+          },
+          {
+            "adminBearer": []
+          }
+        ],
+        "x-exa-lifecycle": "beta",
+        "x-exa-beta-flag": "admin-api-2026-12-09",
+        "x-exa-requires": "billing_read",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AdminApiBetaHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Balance"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_REQUEST` when the request is invalid. `error.details` lists the failing fields.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ValidationError"
+                },
+                "examples": {
+                  "INVALID_REQUEST": {
+                    "summary": "The Exa-Beta header doesn't include admin-api-2026-12-09",
+                    "value": {
+                      "requestId": "b5947044c4b78efa9552a7c89b306d95",
+                      "error": {
+                        "code": "INVALID_REQUEST",
+                        "message": "'Admin API' is in beta. Send the 'Exa-Beta: admin-api-2026-12-09' request header to use it. Docs: https://exa.ai/docs/reference/admin/api-keys",
+                        "details": [
+                          {
+                            "path": "",
+                            "code": "INVALID_VALUE",
+                            "message": "'Admin API' is in beta. Send the 'Exa-Beta: admin-api-2026-12-09' request header to use it. Docs: https://exa.ai/docs/reference/admin/api-keys"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`INVALID_API_KEY` when the API key is missing or invalid.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`PERMISSION_DENIED` when the API key is not an admin key or lacks a permission this operation requires.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`REGION_UNAVAILABLE` when the team's data is stored in another region, so this region cannot serve it.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMIT_EXCEEDED` when the team exceeds the Admin API's 10 requests per second or the billing system is throttling reads. Retry after the `Retry-After` seconds.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL_ERROR` for an unexpected server error.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`SERVICE_UNAVAILABLE` when the service or the gateway is temporarily unavailable. The request was not processed. Retry after the `Retry-After` seconds.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "`TIMEOUT_ERROR` when the request timed out. Retry.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/costs": {
+      "get": {
+        "operationId": "getCosts",
+        "summary": "Get costs",
+        "description": "Daily costs for your team in US dollars, grouped, filtered and paged like request volume (`GET /admin/usage`). Days are Pacific calendar days (America/Los_Angeles), the billing calendar your invoices use. Amounts are charges before prepaid credit is applied, and credit purchases are not costs, so totals can differ from an invoice's amount due. Each row's `startTime` and `endTime` are the Pacific midnights that bound its day, written with their Pacific offset. Amounts are live pricing of your usage, current to within a few hours. Websets and fixed fees are the products `websets` and `fixedFees`. They have no actor, so an actor filter leaves them out, and they can lag several days. Requires an admin key.\n\nBeta: requires the `Exa-Beta: admin-api-2026-12-09` request header.\n\nRequired permissions: Billing: Read and Usage: Read",
+        "tags": [
+          "Billing"
+        ],
+        "security": [
+          {
+            "adminKey": []
+          },
+          {
+            "adminBearer": []
+          }
+        ],
+        "x-exa-lifecycle": "beta",
+        "x-exa-beta-flag": "admin-api-2026-12-09",
+        "x-exa-requires": [
+          "billing_read",
+          "usage_read"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "startDate",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "description": "First day of the window, inclusive, as `YYYY-MM-DD` in Pacific time (America/Los_Angeles), the billing calendar your invoices use. Costs start on 2025-04-12, and an earlier day is refused with `400`.",
+              "format": "date"
+            },
+            "required": true,
+            "description": "First day of the window, inclusive, as `YYYY-MM-DD` in Pacific time (America/Los_Angeles), the billing calendar your invoices use. Costs start on 2025-04-12, and an earlier day is refused with `400`."
+          },
+          {
+            "in": "query",
+            "name": "endDate",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "description": "Last day of the window, inclusive, as `YYYY-MM-DD` in Pacific time (America/Los_Angeles), the billing calendar your invoices use. The window spans 1 to 180 days.",
+              "format": "date"
+            },
+            "required": true,
+            "description": "Last day of the window, inclusive, as `YYYY-MM-DD` in Pacific time (America/Los_Angeles), the billing calendar your invoices use. The window spans 1 to 180 days."
+          },
+          {
+            "in": "query",
+            "name": "groupBy",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "product",
+                  "actor"
+                ],
+                "description": "A dimension to group by. This is a CLOSED enum: the listed values are exhaustive."
+              },
+              "description": "Dimensions to group rows by, each at most once. Every row carries `actor`, which is `null` when not grouped by it, and carries `product` only when grouped by it. Omit for one team total per day. Repeat the parameter once per dimension.",
+              "uniqueItems": true
+            }
+          },
+          {
+            "in": "query",
+            "name": "products",
+            "schema": {
+              "maxItems": 500,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "search",
+                  "deepSearch",
+                  "contents",
+                  "answer",
+                  "context",
+                  "agent",
+                  "research",
+                  "websets",
+                  "fixedFees"
+                ],
+                "description": "A product. This is a CLOSED enum: the listed values are exhaustive."
+              },
+              "description": "Only these products. At most 500 values. Repeat the parameter once per value."
+            }
+          },
+          {
+            "in": "query",
+            "name": "actorIds",
+            "schema": {
+              "maxItems": 500,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "description": "An actor's `id` exactly as rows return it, of 1 to 128 characters. Treat it as opaque."
+              },
+              "description": "Only requests made by these actors, each named by the `id` its rows return. Each is a user ID or an API key ID. IDs of both kinds can be mixed, and a request matches when its actor's ID is any of them. Requests no actor can be attributed to, and charges billed apart from requests (Websets, fixed fees), never match. At most 500 values. Repeat the parameter once per value."
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "description": "Rows per page, from 1 to 10000. Defaults to 10000.",
+              "default": 10000
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string",
+              "description": "Opaque cursor from the previous page's `nextCursor`. Omit it for the first page."
+            }
+          },
+          {
+            "$ref": "#/components/parameters/AdminApiBetaHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Costs"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "The costs are still being computed. Call again after the `Retry-After` seconds.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CostsRunning"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`INVALID_REQUEST` when the request is invalid. `error.details` lists the failing fields.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ValidationError"
+                },
+                "examples": {
+                  "INVALID_REQUEST": {
+                    "summary": "The Exa-Beta header doesn't include admin-api-2026-12-09",
+                    "value": {
+                      "requestId": "b5947044c4b78efa9552a7c89b306d95",
+                      "error": {
+                        "code": "INVALID_REQUEST",
+                        "message": "'Admin API' is in beta. Send the 'Exa-Beta: admin-api-2026-12-09' request header to use it. Docs: https://exa.ai/docs/reference/admin/api-keys",
+                        "details": [
+                          {
+                            "path": "",
+                            "code": "INVALID_VALUE",
+                            "message": "'Admin API' is in beta. Send the 'Exa-Beta: admin-api-2026-12-09' request header to use it. Docs: https://exa.ai/docs/reference/admin/api-keys"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`INVALID_API_KEY` when the API key is missing or invalid.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`PERMISSION_DENIED` when the API key is not an admin key or lacks a permission this operation requires.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`REGION_UNAVAILABLE` when the team's data is stored in another region, so this region cannot serve it.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`OUTPUT_TOO_LARGE` when the breakdown has too many groups to compute. Use a shorter window or fewer dimensions.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMIT_EXCEEDED` when the team exceeds the Admin API's 10 requests per second or the billing system is throttling reads. Retry after the `Retry-After` seconds.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL_ERROR` for an unexpected server error.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`SERVICE_UNAVAILABLE` when costs are temporarily unavailable. The request was not processed. Retry after the `Retry-After` seconds.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "`TIMEOUT_ERROR` when the request timed out. Retry.",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Cache-Control": {
+                "description": "Always contains `no-store`, so no cache keeps the response.",
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v0/teams/me": {
       "get": {
         "operationId": "teams-me-get",
@@ -9180,6 +12562,101 @@
           "body"
         ]
       },
+      "CreateApiKeyRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Display name, 1 to 100 characters after trimming. Names need not be unique."
+          },
+          "rateLimit": {
+            "description": "Requests per second. Omit or set to the team's current limit to inherit future changes. `null` is treated as omitted.",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "budgetDollars": {
+            "description": "Spending limit per billing cycle in USD, with up to two decimal places. Omit for no budget. `null` is treated as omitted.",
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 21474836.47
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false,
+        "description": "A new team key. It acts for the whole team, with full access to the team's API, within the limits set here."
+      },
+      "UpdateApiKeyRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Display name, 1 to 100 characters after trimming. Names need not be unique. Can't be `null`."
+          },
+          "rateLimit": {
+            "description": "Requests per second. Setting the team's current limit stores `null` and inherits future changes. Omit to leave unchanged. `null` clears the value, and a value sets it.",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "budgetDollars": {
+            "description": "Spending limit per billing cycle in USD, with up to two decimal places. Budget changes can take up to an hour to take effect. Omit to leave unchanged. `null` clears the value, and a value sets it.",
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 21474836.47
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1,
+        "description": "The fields to change. Send at least one field."
+      },
+      "RotateApiKeyRequest": {
+        "type": "object",
+        "properties": {
+          "gracePeriodSeconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7776000,
+            "description": "How long the current secret keeps working after it is replaced, in whole seconds, from 0 to 7776000 (90 days). With `0`, it stops working within seconds. A key has at most one previous secret. While one still works, only `0` is accepted, and it doesn't revoke that previous secret."
+          }
+        },
+        "required": [
+          "gracePeriodSeconds"
+        ],
+        "additionalProperties": false
+      },
       "AnswerStreamTextDeltaChunk": {
         "type": "object",
         "properties": {
@@ -9936,6 +13413,123 @@
           "url"
         ],
         "additionalProperties": false
+      },
+      "V1ValidationError": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "description": "Unique identifier for the request, for support and debugging."
+          },
+          "error": {
+            "$ref": "#/components/schemas/V1ValidationErrorObject"
+          }
+        },
+        "required": [
+          "requestId",
+          "error"
+        ],
+        "additionalProperties": false,
+        "description": "Error envelope returned by every v1 400 response. `error.details` lists the failing fields."
+      },
+      "V1ValidationErrorObject": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Machine-readable error code identifying the failure. This is an OPEN set: new values may be added at any time, so treat unrecognized values as a generic member of the set. Known values: INTERNAL_ERROR, INVALID_API_KEY, INVALID_REQUEST, INSUFFICIENT_SCOPE, PERMISSION_DENIED, NOT_FOUND, CONFLICT, FAILED_PRECONDITION, RATE_LIMIT_EXCEEDED, NO_MORE_CREDITS, BUDGET_EXCEEDED, QUOTA_EXCEEDED, PROHIBITED_CONTENT, FEATURE_DISABLED, IDEMPOTENCY_KEY_REUSED, SERVICE_OVERLOADED, SERVICE_UNAVAILABLE, TEAM_NOT_FOUND, RUN_NOT_FOUND, PREVIOUS_RUN_NOT_FOUND, PREVIOUS_RUN_NOT_COMPLETED, CONCURRENCY_LIMIT_REACHED, INVALID_OUTPUT_SCHEMA, INVALID_DATA_SOURCE, TIMEOUT, TIMEOUT_ERROR, SERVER_ERROR, FILE_TOO_LARGE, TEAM_BLOCKED, TEAM_BUDGET_EXCEEDED, API_KEY_BUDGET_EXCEEDED, REGION_UNAVAILABLE, BUDGET_EXHAUSTED, OUTPUT_TOO_LARGE, PAYLOAD_LOST, INTERRUPTED, BROWSER_CAPACITY_UNAVAILABLE, BROWSER_UNREACHABLE, MANAGED_KEY, PREVIOUS_SECRET_ACTIVE, KEY_DISABLED, KEY_IN_USE, KEY_LIMIT_REACHED, BUDGETS_NOT_ENABLED, TEAM_BUDGET_SET.",
+            "x-exa-enum-open": true
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable message describing the error."
+          },
+          "details": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/V1ErrorDetail"
+            },
+            "description": "Field-level failure details; at least one entry per failing field."
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "details"
+        ],
+        "additionalProperties": false,
+        "description": "The v1 error object of a validation (400) failure."
+      },
+      "V1ErrorDetail": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "JSON path to the request field that failed validation."
+          },
+          "code": {
+            "type": "string",
+            "description": "Machine-readable validation failure code. This is an OPEN set: new values may be added at any time, so treat unrecognized values as a generic member of the set. Known values: REQUIRED, INVALID_TYPE, INVALID_VALUE, OUT_OF_RANGE, UNKNOWN_FIELD, CONVERSATION_TOO_LONG.",
+            "x-exa-enum-open": true
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable description of this validation failure."
+          }
+        },
+        "required": [
+          "path",
+          "code",
+          "message"
+        ],
+        "additionalProperties": false,
+        "description": "A single field-level validation failure."
+      },
+      "V1Error": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "description": "Unique identifier for the request, for support and debugging."
+          },
+          "error": {
+            "$ref": "#/components/schemas/V1ErrorObject"
+          }
+        },
+        "required": [
+          "requestId",
+          "error"
+        ],
+        "additionalProperties": false,
+        "description": "Standard error envelope returned by every failed v1 request."
+      },
+      "V1ErrorObject": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Machine-readable error code identifying the failure. This is an OPEN set: new values may be added at any time, so treat unrecognized values as a generic member of the set. Known values: INTERNAL_ERROR, INVALID_API_KEY, INVALID_REQUEST, INSUFFICIENT_SCOPE, PERMISSION_DENIED, NOT_FOUND, CONFLICT, FAILED_PRECONDITION, RATE_LIMIT_EXCEEDED, NO_MORE_CREDITS, BUDGET_EXCEEDED, QUOTA_EXCEEDED, PROHIBITED_CONTENT, FEATURE_DISABLED, IDEMPOTENCY_KEY_REUSED, SERVICE_OVERLOADED, SERVICE_UNAVAILABLE, TEAM_NOT_FOUND, RUN_NOT_FOUND, PREVIOUS_RUN_NOT_FOUND, PREVIOUS_RUN_NOT_COMPLETED, CONCURRENCY_LIMIT_REACHED, INVALID_OUTPUT_SCHEMA, INVALID_DATA_SOURCE, TIMEOUT, TIMEOUT_ERROR, SERVER_ERROR, FILE_TOO_LARGE, TEAM_BLOCKED, TEAM_BUDGET_EXCEEDED, API_KEY_BUDGET_EXCEEDED, REGION_UNAVAILABLE, BUDGET_EXHAUSTED, OUTPUT_TOO_LARGE, PAYLOAD_LOST, INTERRUPTED, BROWSER_CAPACITY_UNAVAILABLE, BROWSER_UNREACHABLE, MANAGED_KEY, PREVIOUS_SECRET_ACTIVE, KEY_DISABLED, KEY_IN_USE, KEY_LIMIT_REACHED, BUDGETS_NOT_ENABLED, TEAM_BUDGET_SET.",
+            "x-exa-enum-open": true
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable message describing the error."
+          },
+          "details": {
+            "description": "Field-level failure details. Present on validation errors; absent otherwise.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/V1ErrorDetail"
+            }
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "additionalProperties": false,
+        "description": "The v1 error object."
       },
       "CreateSearchMonitorResponse": {
         "type": "object",
@@ -12489,6 +16083,599 @@
           "deleted"
         ],
         "additionalProperties": false
+      },
+      "ApiKeyWithSecret": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "API key ID. Stays the same across rotations. Treat it as opaque."
+          },
+          "object": {
+            "type": "string",
+            "const": "api_key",
+            "description": "The object type, always `api_key`."
+          },
+          "redactedSecret": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The current secret with all but its start and end masked, for recognizing the key. `null` for keys whose secret has no redacted form."
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name. Not unique."
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether the key works. `false` when the key is disabled or expired, and then the key can't be changed. Computed when the key is returned. A request cannot set it. Requests with a working key are still refused while the key or its team is over budget or out of credits.",
+            "readOnly": true
+          },
+          "rateLimit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Requests per second. `null` means the key follows the team's rate limit, including later changes to it."
+          },
+          "budgetDollars": {
+            "anyOf": [
+              {
+                "type": "number",
+                "description": "Spending budget per billing period, in US dollars. `0` blocks the key. `null` means no budget.",
+                "format": "double"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "overBudget": {
+            "type": "boolean",
+            "description": "Whether the key has spent its budget for the current billing period. While it is `true`, requests with the key are refused with `402 API_KEY_BUDGET_EXCEEDED`. It turns `false` when a new billing period starts or the budget is raised or removed. It can trail the key's spend by up to an hour. `false` for a key with no budget. A request cannot set it.",
+            "readOnly": true
+          },
+          "previousSecret": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApiKeyPreviousSecret"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The secret replaced by an earlier rotation, while it still works. `null` when no previous secret works."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the key was created."
+          },
+          "secret": {
+            "type": "string",
+            "description": "The full secret, returned only in the first response that issues it, so store it securely now. Absent when the response replays an earlier request with the same `Idempotency-Key`. To get a new secret, rotate the key."
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "redactedSecret",
+          "name",
+          "enabled",
+          "rateLimit",
+          "budgetDollars",
+          "overBudget",
+          "previousSecret",
+          "createdAt"
+        ],
+        "additionalProperties": false,
+        "description": "An API key with its full secret, returned when the secret is issued."
+      },
+      "ApiKeyPreviousSecret": {
+        "type": "object",
+        "properties": {
+          "expiresAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "description": "When the previous secret stops working. `null` when it has no end."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "expiresAt"
+        ],
+        "additionalProperties": false,
+        "description": "The secret replaced by an earlier rotation, which keeps working during its grace period."
+      },
+      "ApiKeyList": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "const": "list",
+            "description": "The object type, always `list`."
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiKey"
+            },
+            "description": "The page of results."
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "Whether more results exist beyond this page."
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Opaque cursor for the next page. `null` when there are no further pages."
+          }
+        },
+        "required": [
+          "object",
+          "data",
+          "hasMore",
+          "nextCursor"
+        ],
+        "additionalProperties": false,
+        "description": "A page of API keys."
+      },
+      "ApiKey": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "API key ID. Stays the same across rotations. Treat it as opaque."
+          },
+          "object": {
+            "type": "string",
+            "const": "api_key",
+            "description": "The object type, always `api_key`."
+          },
+          "redactedSecret": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The current secret with all but its start and end masked, for recognizing the key. `null` for keys whose secret has no redacted form."
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name. Not unique."
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether the key works. `false` when the key is disabled or expired, and then the key can't be changed. Computed when the key is returned. A request cannot set it. Requests with a working key are still refused while the key or its team is over budget or out of credits.",
+            "readOnly": true
+          },
+          "rateLimit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Requests per second. `null` means the key follows the team's rate limit, including later changes to it."
+          },
+          "budgetDollars": {
+            "anyOf": [
+              {
+                "type": "number",
+                "description": "Spending budget per billing period, in US dollars. `0` blocks the key. `null` means no budget.",
+                "format": "double"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "overBudget": {
+            "type": "boolean",
+            "description": "Whether the key has spent its budget for the current billing period. While it is `true`, requests with the key are refused with `402 API_KEY_BUDGET_EXCEEDED`. It turns `false` when a new billing period starts or the budget is raised or removed. It can trail the key's spend by up to an hour. `false` for a key with no budget. A request cannot set it.",
+            "readOnly": true
+          },
+          "previousSecret": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApiKeyPreviousSecret"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The secret replaced by an earlier rotation, while it still works. `null` when no previous secret works."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the key was created."
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "redactedSecret",
+          "name",
+          "enabled",
+          "rateLimit",
+          "budgetDollars",
+          "overBudget",
+          "previousSecret",
+          "createdAt"
+        ],
+        "additionalProperties": false,
+        "description": "An API key of your team. Never includes its secret."
+      },
+      "DeletedApiKey": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The ID of the deleted api_key."
+          },
+          "object": {
+            "type": "string",
+            "const": "api_key.deleted",
+            "description": "The object type, always `api_key.deleted`."
+          },
+          "deleted": {
+            "type": "boolean",
+            "const": true,
+            "description": "Always `true` for a successful delete."
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "deleted"
+        ],
+        "additionalProperties": false,
+        "description": "Confirmation that the API key was deleted. Requests with it are refused within seconds."
+      },
+      "Usage": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "const": "list",
+            "description": "The object type, always `list`."
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UsageRow"
+            },
+            "description": "The page of results."
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "Whether more results exist beyond this page."
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Opaque cursor for the next page. `null` when there are no further pages."
+          }
+        },
+        "required": [
+          "object",
+          "data",
+          "hasMore",
+          "nextCursor"
+        ],
+        "additionalProperties": false,
+        "description": "A page of daily request counts for the team."
+      },
+      "UsageRow": {
+        "type": "object",
+        "properties": {
+          "startTime": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The midnight Pacific time (America/Los_Angeles, the billing calendar) that starts the row's day, inclusive. An RFC 3339 date-time in whole seconds with the Pacific offset in force at that midnight, such as `2026-10-01T00:00:00-07:00` for October 1 and `2026-12-01T00:00:00-08:00` for December 1. Its date is the Pacific calendar day the row covers. Unlike the API's other timestamps, which are UTC with a trailing `Z`, it keeps the Pacific offset so the date reads as the day the row covers."
+          },
+          "endTime": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the row's day ends, exclusive, at the next midnight Pacific time, in the same format with the offset in force then. The row covers 23 hours on the day daylight saving time starts and 25 hours on the day it ends, such as `2026-11-01T00:00:00-07:00` to `2026-11-02T00:00:00-08:00`."
+          },
+          "product": {
+            "type": "string",
+            "description": "The product. Present only when rows are grouped by `product`. This is an OPEN set: new values may be added at any time, so treat unrecognized values as a generic member of the set. Known values: search, deepSearch, contents, answer, context, agent, research.",
+            "x-exa-enum-open": true
+          },
+          "actor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UsageActor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who made the requests. `null` when rows are not grouped by `actor` and for requests no user or API key can be attributed to."
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Number of requests."
+          }
+        },
+        "required": [
+          "startTime",
+          "endTime",
+          "actor",
+          "count"
+        ],
+        "additionalProperties": false,
+        "description": "Request count for one day and group. Rows are sorted by `startTime`, then by the `groupBy` dimensions in request order. Groups with nothing to report are omitted."
+      },
+      "UsageActor": {
+        "description": "Who made the requests, by `type`.",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/UsageUserActor"
+          },
+          {
+            "$ref": "#/components/schemas/UsageApiKeyActor"
+          },
+          {
+            "$ref": "#/components/schemas/UsageOtherActor"
+          }
+        ]
+      },
+      "UsageUserActor": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "user",
+            "description": "Always `user`."
+          },
+          "id": {
+            "type": "string",
+            "description": "The user ID, as stored. Treat it as opaque."
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "additionalProperties": false,
+        "description": "A team member."
+      },
+      "UsageApiKeyActor": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "api_key",
+            "description": "Always `api_key`."
+          },
+          "id": {
+            "type": "string",
+            "description": "The API key ID, as stored. Treat it as opaque."
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "additionalProperties": false,
+        "description": "A team API key, including keys a member created."
+      },
+      "UsageOtherActor": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Any other actor type.",
+            "not": {
+              "enum": [
+                "user",
+                "api_key"
+              ]
+            }
+          },
+          "id": {
+            "type": "string",
+            "description": "The actor's ID."
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "additionalProperties": false,
+        "description": "An actor of a type not listed here. Treat it as a generic actor."
+      },
+      "Balance": {
+        "type": "object",
+        "properties": {
+          "balanceDollars": {
+            "anyOf": [
+              {
+                "type": "number",
+                "description": "Remaining prepaid credit, in US dollars. `null` when the team is not billed by usage.",
+                "format": "double"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expiringBalance": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExpiringBalance"
+            },
+            "description": "Balance that will expire, soonest first."
+          }
+        },
+        "required": [
+          "balanceDollars",
+          "expiringBalance"
+        ],
+        "additionalProperties": false,
+        "description": "The team's prepaid credit balance."
+      },
+      "ExpiringBalance": {
+        "type": "object",
+        "properties": {
+          "amountDollars": {
+            "type": "number",
+            "description": "Balance that expires, in US dollars.",
+            "format": "double"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the balance expires."
+          }
+        },
+        "required": [
+          "amountDollars",
+          "expiresAt"
+        ],
+        "additionalProperties": false,
+        "description": "Part of the balance that expires at one instant."
+      },
+      "Costs": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "const": "list",
+            "description": "The object type, always `list`."
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CostRow"
+            },
+            "description": "The page of results."
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "Whether more results exist beyond this page."
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Opaque cursor for the next page. `null` when there are no further pages."
+          }
+        },
+        "required": [
+          "object",
+          "data",
+          "hasMore",
+          "nextCursor"
+        ],
+        "additionalProperties": false,
+        "description": "A page of daily costs for the team."
+      },
+      "CostRow": {
+        "type": "object",
+        "properties": {
+          "startTime": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The midnight Pacific time (America/Los_Angeles, the billing calendar) that starts the row's day, inclusive. An RFC 3339 date-time in whole seconds with the Pacific offset in force at that midnight, such as `2026-10-01T00:00:00-07:00` for October 1 and `2026-12-01T00:00:00-08:00` for December 1. Its date is the Pacific calendar day the row covers. Unlike the API's other timestamps, which are UTC with a trailing `Z`, it keeps the Pacific offset so the date reads as the day the row covers."
+          },
+          "endTime": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the row's day ends, exclusive, at the next midnight Pacific time, in the same format with the offset in force then. The row covers 23 hours on the day daylight saving time starts and 25 hours on the day it ends, such as `2026-11-01T00:00:00-07:00` to `2026-11-02T00:00:00-08:00`."
+          },
+          "product": {
+            "type": "string",
+            "description": "The product. Present only when rows are grouped by `product`. This is an OPEN set: new values may be added at any time, so treat unrecognized values as a generic member of the set. Known values: search, deepSearch, contents, answer, context, agent, research, websets, fixedFees.",
+            "x-exa-enum-open": true
+          },
+          "actor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UsageActor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who made the requests. `null` when rows are not grouped by `actor`, for requests no user or API key can be attributed to, and for charges billed apart from requests (`websets`, `fixedFees`)."
+          },
+          "amountDollars": {
+            "type": "number",
+            "description": "Cost in US dollars, the exact amount, not rounded. Rows with a zero amount are omitted.",
+            "format": "double"
+          }
+        },
+        "required": [
+          "startTime",
+          "endTime",
+          "actor",
+          "amountDollars"
+        ],
+        "additionalProperties": false,
+        "description": "Cost for one day and group. Rows are sorted by `startTime`, then by the `groupBy` dimensions in request order. Groups with nothing to report are omitted."
+      },
+      "CostsRunning": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "running",
+            "description": "Always `running`."
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false,
+        "description": "The costs are still being computed. Call again after the `Retry-After` seconds."
       },
       "WebsetsTeamInfo": {
         "type": "object",
@@ -20420,6 +24607,29 @@
         },
         "required": true,
         "description": "Required beta token for the Batch API."
+      },
+      "V1PrintableIdempotencyKeyHeaderMax255": {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "schema": {
+          "description": "A unique key for safely retrying this request without performing the operation twice. Reuse the same key when retrying a failed request; use a new key for each logical operation. 1 to 255 printable ASCII characters (space through `~`).",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255,
+          "pattern": "^[\\u0020-\\u007e]+$"
+        },
+        "description": "A unique key for safely retrying this request without performing the operation twice. Reuse the same key when retrying a failed request; use a new key for each logical operation. 1 to 255 printable ASCII characters (space through `~`)."
+      },
+      "AdminApiBetaHeader": {
+        "in": "header",
+        "name": "Exa-Beta",
+        "schema": {
+          "type": "string",
+          "description": "Beta tokens, comma-separated. Must include `admin-api-2026-12-09`.",
+          "example": "admin-api-2026-12-09"
+        },
+        "required": true,
+        "description": "Beta tokens, comma-separated. Must include `admin-api-2026-12-09`."
       }
     },
     "securitySchemes": {
@@ -20433,6 +24643,17 @@
         "type": "http",
         "scheme": "bearer",
         "description": "Pass your Exa API key in the x-api-key header. You can also authenticate with Authorization: Bearer <key>."
+      },
+      "adminKey": {
+        "type": "apiKey",
+        "name": "x-api-key",
+        "in": "header",
+        "description": "Pass your Exa admin key in the x-api-key header. You can also authenticate with Authorization: Bearer <key>."
+      },
+      "adminBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Pass your Exa admin key in the x-api-key header. You can also authenticate with Authorization: Bearer <key>."
       }
     }
   }
