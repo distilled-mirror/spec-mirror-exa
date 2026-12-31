@@ -87,7 +87,7 @@
             "$ref": "#/components/responses/UnauthorizedResponse"
           },
           "402": {
-            "description": "Payment required. API-key requests receive the standard error envelope when the team is out of credits or a spending budget is exceeded. On x402-priced endpoints, requests without an API key receive an x402 payment challenge with tag `X402_PAYMENT_REQUIRED` that describes how to pay.",
+            "description": "Payment required. API-key requests receive an `ErrorResponse` when the team is out of credits or a spending budget is exceeded. On x402-priced endpoints, requests without an API key receive an x402 payment challenge with tag `X402_PAYMENT_REQUIRED` that describes how to pay.",
             "headers": {
               "x-request-id": {
                 "$ref": "#/components/headers/XRequestId"
@@ -201,7 +201,7 @@
             "$ref": "#/components/responses/UnauthorizedResponse"
           },
           "402": {
-            "description": "Payment required. API-key requests receive the standard error envelope when the team is out of credits or a spending budget is exceeded. On x402-priced endpoints, requests without an API key receive an x402 payment challenge with tag `X402_PAYMENT_REQUIRED` that describes how to pay.",
+            "description": "Payment required. API-key requests receive an `ErrorResponse` when the team is out of credits or a spending budget is exceeded. On x402-priced endpoints, requests without an API key receive an x402 payment challenge with tag `X402_PAYMENT_REQUIRED` that describes how to pay.",
             "headers": {
               "x-request-id": {
                 "$ref": "#/components/headers/XRequestId"
@@ -2577,10 +2577,9 @@
         ],
         "x-exa-lifecycle": "beta",
         "x-exa-beta-flag": "admin-api-2026-12-09",
-        "x-exa-requires": "api_keys_write",
         "parameters": [
           {
-            "$ref": "#/components/parameters/V1PrintableIdempotencyKeyHeaderMax255"
+            "$ref": "#/components/parameters/ApiPrintableIdempotencyKeyHeaderMax255"
           },
           {
             "$ref": "#/components/parameters/AdminApiBetaHeader"
@@ -2640,7 +2639,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1ValidationError"
+                  "$ref": "#/components/schemas/ApiValidationErrorResponse"
                 },
                 "examples": {
                   "INVALID_REQUEST": {
@@ -2683,7 +2682,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -2707,7 +2706,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 },
                 "examples": {
                   "MANAGED_KEY": {
@@ -2743,7 +2742,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 },
                 "examples": {
                   "KEY_LIMIT_REACHED": {
@@ -2786,7 +2785,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -2810,7 +2809,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -2841,7 +2840,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -2865,7 +2864,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -2889,7 +2888,6 @@
         ],
         "x-exa-lifecycle": "beta",
         "x-exa-beta-flag": "admin-api-2026-12-09",
-        "x-exa-requires": "api_keys_read",
         "parameters": [
           {
             "in": "query",
@@ -2958,7 +2956,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1ValidationError"
+                  "$ref": "#/components/schemas/ApiValidationErrorResponse"
                 },
                 "examples": {
                   "INVALID_REQUEST": {
@@ -3001,7 +2999,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -3025,7 +3023,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -3049,7 +3047,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -3080,7 +3078,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -3104,7 +3102,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -3135,7 +3133,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -3159,7 +3157,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -3185,7 +3183,6 @@
         ],
         "x-exa-lifecycle": "beta",
         "x-exa-beta-flag": "admin-api-2026-12-09",
-        "x-exa-requires": "api_keys_read",
         "parameters": [
           {
             "in": "path",
@@ -3247,7 +3244,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1ValidationError"
+                  "$ref": "#/components/schemas/ApiValidationErrorResponse"
                 },
                 "examples": {
                   "INVALID_REQUEST": {
@@ -3290,7 +3287,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -3314,7 +3311,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -3338,7 +3335,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -3362,7 +3359,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -3393,7 +3390,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -3417,7 +3414,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -3448,7 +3445,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -3472,7 +3469,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -3496,7 +3493,6 @@
         ],
         "x-exa-lifecycle": "beta",
         "x-exa-beta-flag": "admin-api-2026-12-09",
-        "x-exa-requires": "api_keys_write",
         "parameters": [
           {
             "in": "path",
@@ -3511,7 +3507,7 @@
             "description": "API key ID, exactly as a key's `id` returns it. Treat it as opaque. 1 to 128 characters."
           },
           {
-            "$ref": "#/components/parameters/V1PrintableIdempotencyKeyHeaderMax255"
+            "$ref": "#/components/parameters/ApiPrintableIdempotencyKeyHeaderMax255"
           },
           {
             "$ref": "#/components/parameters/AdminApiBetaHeader"
@@ -3571,7 +3567,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1ValidationError"
+                  "$ref": "#/components/schemas/ApiValidationErrorResponse"
                 },
                 "examples": {
                   "INVALID_REQUEST": {
@@ -3614,7 +3610,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -3638,7 +3634,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 },
                 "examples": {
                   "MANAGED_KEY": {
@@ -3674,7 +3670,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -3698,7 +3694,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 },
                 "examples": {
                   "KEY_DISABLED": {
@@ -3741,7 +3737,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -3765,7 +3761,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -3796,7 +3792,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -3820,7 +3816,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -3844,7 +3840,6 @@
         ],
         "x-exa-lifecycle": "beta",
         "x-exa-beta-flag": "admin-api-2026-12-09",
-        "x-exa-requires": "api_keys_delete",
         "parameters": [
           {
             "in": "path",
@@ -3859,7 +3854,7 @@
             "description": "API key ID, exactly as a key's `id` returns it. Treat it as opaque. 1 to 128 characters."
           },
           {
-            "$ref": "#/components/parameters/V1PrintableIdempotencyKeyHeaderMax255"
+            "$ref": "#/components/parameters/ApiPrintableIdempotencyKeyHeaderMax255"
           },
           {
             "$ref": "#/components/parameters/AdminApiBetaHeader"
@@ -3909,7 +3904,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1ValidationError"
+                  "$ref": "#/components/schemas/ApiValidationErrorResponse"
                 },
                 "examples": {
                   "INVALID_REQUEST": {
@@ -3952,7 +3947,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -3976,7 +3971,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 },
                 "examples": {
                   "MANAGED_KEY": {
@@ -4012,7 +4007,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -4036,7 +4031,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 },
                 "examples": {
                   "KEY_IN_USE": {
@@ -4079,7 +4074,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -4103,7 +4098,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -4134,7 +4129,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -4158,7 +4153,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -4184,7 +4179,6 @@
         ],
         "x-exa-lifecycle": "beta",
         "x-exa-beta-flag": "admin-api-2026-12-09",
-        "x-exa-requires": "api_keys_write",
         "parameters": [
           {
             "in": "path",
@@ -4199,7 +4193,7 @@
             "description": "API key ID, exactly as a key's `id` returns it. Treat it as opaque. 1 to 128 characters."
           },
           {
-            "$ref": "#/components/parameters/V1PrintableIdempotencyKeyHeaderMax255"
+            "$ref": "#/components/parameters/ApiPrintableIdempotencyKeyHeaderMax255"
           },
           {
             "$ref": "#/components/parameters/AdminApiBetaHeader"
@@ -4259,7 +4253,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1ValidationError"
+                  "$ref": "#/components/schemas/ApiValidationErrorResponse"
                 },
                 "examples": {
                   "INVALID_REQUEST": {
@@ -4302,7 +4296,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -4326,7 +4320,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 },
                 "examples": {
                   "MANAGED_KEY": {
@@ -4362,7 +4356,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -4386,7 +4380,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 },
                 "examples": {
                   "PREVIOUS_SECRET_ACTIVE": {
@@ -4429,7 +4423,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -4453,7 +4447,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -4484,7 +4478,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -4508,7 +4502,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -4534,7 +4528,6 @@
         ],
         "x-exa-lifecycle": "beta",
         "x-exa-beta-flag": "admin-api-2026-12-09",
-        "x-exa-requires": "api_keys_write",
         "parameters": [
           {
             "in": "path",
@@ -4549,7 +4542,7 @@
             "description": "API key ID, exactly as a key's `id` returns it. Treat it as opaque. 1 to 128 characters."
           },
           {
-            "$ref": "#/components/parameters/V1PrintableIdempotencyKeyHeaderMax255"
+            "$ref": "#/components/parameters/ApiPrintableIdempotencyKeyHeaderMax255"
           },
           {
             "$ref": "#/components/parameters/AdminApiBetaHeader"
@@ -4599,7 +4592,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1ValidationError"
+                  "$ref": "#/components/schemas/ApiValidationErrorResponse"
                 },
                 "examples": {
                   "INVALID_REQUEST": {
@@ -4642,7 +4635,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -4666,7 +4659,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 },
                 "examples": {
                   "MANAGED_KEY": {
@@ -4702,7 +4695,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -4726,7 +4719,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 },
                 "examples": {
                   "KEY_DISABLED": {
@@ -4769,7 +4762,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -4793,7 +4786,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -4824,7 +4817,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -4848,7 +4841,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -4874,7 +4867,6 @@
         ],
         "x-exa-lifecycle": "beta",
         "x-exa-beta-flag": "admin-api-2026-12-09",
-        "x-exa-requires": "usage_read",
         "parameters": [
           {
             "in": "query",
@@ -5021,7 +5013,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1ValidationError"
+                  "$ref": "#/components/schemas/ApiValidationErrorResponse"
                 },
                 "examples": {
                   "INVALID_REQUEST": {
@@ -5064,7 +5056,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -5088,7 +5080,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -5112,7 +5104,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -5143,7 +5135,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -5167,7 +5159,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -5198,7 +5190,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -5222,7 +5214,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -5233,7 +5225,7 @@
     "/admin/billing/balance": {
       "get": {
         "operationId": "getBalance",
-        "summary": "Get the balance",
+        "summary": "Get balance",
         "description": "Your team's remaining prepaid credit. Requires an admin key.\n\nBeta: requires the `Exa-Beta: admin-api-2026-12-09` request header.\n\nRequired permission: Billing: Read",
         "tags": [
           "Billing"
@@ -5248,7 +5240,6 @@
         ],
         "x-exa-lifecycle": "beta",
         "x-exa-beta-flag": "admin-api-2026-12-09",
-        "x-exa-requires": "billing_read",
         "parameters": [
           {
             "$ref": "#/components/parameters/AdminApiBetaHeader"
@@ -5298,7 +5289,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1ValidationError"
+                  "$ref": "#/components/schemas/ApiValidationErrorResponse"
                 },
                 "examples": {
                   "INVALID_REQUEST": {
@@ -5341,7 +5332,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -5365,7 +5356,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -5389,7 +5380,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -5420,7 +5411,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -5444,7 +5435,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -5475,7 +5466,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -5499,7 +5490,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -5525,10 +5516,6 @@
         ],
         "x-exa-lifecycle": "beta",
         "x-exa-beta-flag": "admin-api-2026-12-09",
-        "x-exa-requires": [
-          "billing_read",
-          "usage_read"
-        ],
         "parameters": [
           {
             "in": "query",
@@ -5708,7 +5695,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1ValidationError"
+                  "$ref": "#/components/schemas/ApiValidationErrorResponse"
                 },
                 "examples": {
                   "INVALID_REQUEST": {
@@ -5751,7 +5738,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -5775,7 +5762,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -5799,7 +5786,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -5823,7 +5810,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -5854,7 +5841,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -5878,7 +5865,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -5909,7 +5896,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -5933,7 +5920,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/V1Error"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -12534,7 +12521,7 @@
           "method": {
             "type": "string",
             "const": "POST",
-            "description": "HTTP method of the batched request. POST-only in v1."
+            "description": "HTTP method of the batched request."
           },
           "url": {
             "type": "string",
@@ -12882,7 +12869,7 @@
           "tag"
         ],
         "additionalProperties": false,
-        "description": "Standard error envelope returned by the Exa API for failed requests."
+        "description": "Error response whose `error` is a string and whose `tag` identifies the failure. Endpoints that return `ApiErrorResponse` send `error` as an object instead."
       },
       "X402PaymentChallenge": {
         "type": "object",
@@ -12957,7 +12944,7 @@
           "accepts"
         ],
         "additionalProperties": false,
-        "description": "x402 payment challenge: the standard error envelope extended with x402 payment metadata."
+        "description": "x402 payment challenge. An `ErrorResponse` with x402 payment metadata."
       },
       "ContentsResponse": {
         "type": "object",
@@ -13414,7 +13401,7 @@
         ],
         "additionalProperties": false
       },
-      "V1ValidationError": {
+      "ApiValidationErrorResponse": {
         "type": "object",
         "properties": {
           "requestId": {
@@ -13422,7 +13409,7 @@
             "description": "Unique identifier for the request, for support and debugging."
           },
           "error": {
-            "$ref": "#/components/schemas/V1ValidationErrorObject"
+            "$ref": "#/components/schemas/ApiValidationErrorObject"
           }
         },
         "required": [
@@ -13430,14 +13417,14 @@
           "error"
         ],
         "additionalProperties": false,
-        "description": "Error envelope returned by every v1 400 response. `error.details` lists the failing fields."
+        "description": "Error response to an invalid request. `error.details` lists the failing fields."
       },
-      "V1ValidationErrorObject": {
+      "ApiValidationErrorObject": {
         "type": "object",
         "properties": {
           "code": {
             "type": "string",
-            "description": "Machine-readable error code identifying the failure. This is an OPEN set: new values may be added at any time, so treat unrecognized values as a generic member of the set. Known values: INTERNAL_ERROR, INVALID_API_KEY, INVALID_REQUEST, INSUFFICIENT_SCOPE, PERMISSION_DENIED, NOT_FOUND, CONFLICT, FAILED_PRECONDITION, RATE_LIMIT_EXCEEDED, NO_MORE_CREDITS, BUDGET_EXCEEDED, QUOTA_EXCEEDED, PROHIBITED_CONTENT, FEATURE_DISABLED, IDEMPOTENCY_KEY_REUSED, SERVICE_OVERLOADED, SERVICE_UNAVAILABLE, TEAM_NOT_FOUND, RUN_NOT_FOUND, PREVIOUS_RUN_NOT_FOUND, PREVIOUS_RUN_NOT_COMPLETED, CONCURRENCY_LIMIT_REACHED, INVALID_OUTPUT_SCHEMA, INVALID_DATA_SOURCE, TIMEOUT, TIMEOUT_ERROR, SERVER_ERROR, FILE_TOO_LARGE, TEAM_BLOCKED, TEAM_BUDGET_EXCEEDED, API_KEY_BUDGET_EXCEEDED, REGION_UNAVAILABLE, BUDGET_EXHAUSTED, OUTPUT_TOO_LARGE, PAYLOAD_LOST, INTERRUPTED, BROWSER_CAPACITY_UNAVAILABLE, BROWSER_UNREACHABLE, MANAGED_KEY, PREVIOUS_SECRET_ACTIVE, KEY_DISABLED, KEY_IN_USE, KEY_LIMIT_REACHED, BUDGETS_NOT_ENABLED, TEAM_BUDGET_SET.",
+            "description": "Machine-readable error code identifying the failure. This is an OPEN set: new values may be added at any time, so treat unrecognized values as a generic member of the set. Known values: INTERNAL_ERROR, INVALID_API_KEY, INVALID_REQUEST, INSUFFICIENT_SCOPE, PERMISSION_DENIED, NOT_FOUND, CONFLICT, FAILED_PRECONDITION, RATE_LIMIT_EXCEEDED, NO_MORE_CREDITS, BUDGET_EXCEEDED, QUOTA_EXCEEDED, PROHIBITED_CONTENT, FEATURE_DISABLED, IDEMPOTENCY_KEY_REUSED, SERVICE_OVERLOADED, SERVICE_UNAVAILABLE, TEAM_NOT_FOUND, RUN_NOT_FOUND, PREVIOUS_RUN_NOT_FOUND, PREVIOUS_RUN_NOT_COMPLETED, CONCURRENCY_LIMIT_REACHED, INVALID_OUTPUT_SCHEMA, INVALID_DATA_SOURCE, TIMEOUT, TIMEOUT_ERROR, SERVER_ERROR, TEAM_BLOCKED, TEAM_BUDGET_EXCEEDED, API_KEY_BUDGET_EXCEEDED, REGION_UNAVAILABLE, OUTPUT_TOO_LARGE, MANAGED_KEY, PREVIOUS_SECRET_ACTIVE, KEY_DISABLED, KEY_IN_USE, KEY_LIMIT_REACHED, BUDGETS_NOT_ENABLED, TEAM_BUDGET_SET.",
             "x-exa-enum-open": true
           },
           "message": {
@@ -13448,9 +13435,9 @@
             "minItems": 1,
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/V1ErrorDetail"
+              "$ref": "#/components/schemas/ApiErrorDetail"
             },
-            "description": "Field-level failure details; at least one entry per failing field."
+            "description": "Field-level failure details, with at least one entry per failing field."
           }
         },
         "required": [
@@ -13459,9 +13446,9 @@
           "details"
         ],
         "additionalProperties": false,
-        "description": "The v1 error object of a validation (400) failure."
+        "description": "The error of an invalid request, with the fields that failed."
       },
-      "V1ErrorDetail": {
+      "ApiErrorDetail": {
         "type": "object",
         "properties": {
           "path": {
@@ -13470,7 +13457,7 @@
           },
           "code": {
             "type": "string",
-            "description": "Machine-readable validation failure code. This is an OPEN set: new values may be added at any time, so treat unrecognized values as a generic member of the set. Known values: REQUIRED, INVALID_TYPE, INVALID_VALUE, OUT_OF_RANGE, UNKNOWN_FIELD, CONVERSATION_TOO_LONG.",
+            "description": "Machine-readable validation failure code. This is an OPEN set: new values may be added at any time, so treat unrecognized values as a generic member of the set. Known values: REQUIRED, INVALID_TYPE, INVALID_VALUE, OUT_OF_RANGE, UNKNOWN_FIELD.",
             "x-exa-enum-open": true
           },
           "message": {
@@ -13486,7 +13473,7 @@
         "additionalProperties": false,
         "description": "A single field-level validation failure."
       },
-      "V1Error": {
+      "ApiErrorResponse": {
         "type": "object",
         "properties": {
           "requestId": {
@@ -13494,7 +13481,7 @@
             "description": "Unique identifier for the request, for support and debugging."
           },
           "error": {
-            "$ref": "#/components/schemas/V1ErrorObject"
+            "$ref": "#/components/schemas/ApiErrorObject"
           }
         },
         "required": [
@@ -13502,14 +13489,14 @@
           "error"
         ],
         "additionalProperties": false,
-        "description": "Standard error envelope returned by every failed v1 request."
+        "description": "Error response whose `error` is an object. Endpoints that return `ErrorResponse` send `error` as a string instead."
       },
-      "V1ErrorObject": {
+      "ApiErrorObject": {
         "type": "object",
         "properties": {
           "code": {
             "type": "string",
-            "description": "Machine-readable error code identifying the failure. This is an OPEN set: new values may be added at any time, so treat unrecognized values as a generic member of the set. Known values: INTERNAL_ERROR, INVALID_API_KEY, INVALID_REQUEST, INSUFFICIENT_SCOPE, PERMISSION_DENIED, NOT_FOUND, CONFLICT, FAILED_PRECONDITION, RATE_LIMIT_EXCEEDED, NO_MORE_CREDITS, BUDGET_EXCEEDED, QUOTA_EXCEEDED, PROHIBITED_CONTENT, FEATURE_DISABLED, IDEMPOTENCY_KEY_REUSED, SERVICE_OVERLOADED, SERVICE_UNAVAILABLE, TEAM_NOT_FOUND, RUN_NOT_FOUND, PREVIOUS_RUN_NOT_FOUND, PREVIOUS_RUN_NOT_COMPLETED, CONCURRENCY_LIMIT_REACHED, INVALID_OUTPUT_SCHEMA, INVALID_DATA_SOURCE, TIMEOUT, TIMEOUT_ERROR, SERVER_ERROR, FILE_TOO_LARGE, TEAM_BLOCKED, TEAM_BUDGET_EXCEEDED, API_KEY_BUDGET_EXCEEDED, REGION_UNAVAILABLE, BUDGET_EXHAUSTED, OUTPUT_TOO_LARGE, PAYLOAD_LOST, INTERRUPTED, BROWSER_CAPACITY_UNAVAILABLE, BROWSER_UNREACHABLE, MANAGED_KEY, PREVIOUS_SECRET_ACTIVE, KEY_DISABLED, KEY_IN_USE, KEY_LIMIT_REACHED, BUDGETS_NOT_ENABLED, TEAM_BUDGET_SET.",
+            "description": "Machine-readable error code identifying the failure. This is an OPEN set: new values may be added at any time, so treat unrecognized values as a generic member of the set. Known values: INTERNAL_ERROR, INVALID_API_KEY, INVALID_REQUEST, INSUFFICIENT_SCOPE, PERMISSION_DENIED, NOT_FOUND, CONFLICT, FAILED_PRECONDITION, RATE_LIMIT_EXCEEDED, NO_MORE_CREDITS, BUDGET_EXCEEDED, QUOTA_EXCEEDED, PROHIBITED_CONTENT, FEATURE_DISABLED, IDEMPOTENCY_KEY_REUSED, SERVICE_OVERLOADED, SERVICE_UNAVAILABLE, TEAM_NOT_FOUND, RUN_NOT_FOUND, PREVIOUS_RUN_NOT_FOUND, PREVIOUS_RUN_NOT_COMPLETED, CONCURRENCY_LIMIT_REACHED, INVALID_OUTPUT_SCHEMA, INVALID_DATA_SOURCE, TIMEOUT, TIMEOUT_ERROR, SERVER_ERROR, TEAM_BLOCKED, TEAM_BUDGET_EXCEEDED, API_KEY_BUDGET_EXCEEDED, REGION_UNAVAILABLE, OUTPUT_TOO_LARGE, MANAGED_KEY, PREVIOUS_SECRET_ACTIVE, KEY_DISABLED, KEY_IN_USE, KEY_LIMIT_REACHED, BUDGETS_NOT_ENABLED, TEAM_BUDGET_SET.",
             "x-exa-enum-open": true
           },
           "message": {
@@ -13517,10 +13504,10 @@
             "description": "Human-readable message describing the error."
           },
           "details": {
-            "description": "Field-level failure details. Present on validation errors; absent otherwise.",
+            "description": "Field-level failure details. Present only on validation errors.",
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/V1ErrorDetail"
+              "$ref": "#/components/schemas/ApiErrorDetail"
             }
           }
         },
@@ -13529,7 +13516,7 @@
           "message"
         ],
         "additionalProperties": false,
-        "description": "The v1 error object."
+        "description": "The error of a failed request."
       },
       "CreateSearchMonitorResponse": {
         "type": "object",
@@ -15763,7 +15750,8 @@
         "required": [
           "error"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "Error response from the Agent API, whose `error` is an object. The request ID is in the `x-request-id` header."
       },
       "AgentApiKeyBudgetExceededResponse": {
         "type": "object",
@@ -24608,7 +24596,7 @@
         "required": true,
         "description": "Required beta token for the Batch API."
       },
-      "V1PrintableIdempotencyKeyHeaderMax255": {
+      "ApiPrintableIdempotencyKeyHeaderMax255": {
         "in": "header",
         "name": "Idempotency-Key",
         "schema": {
@@ -24626,7 +24614,8 @@
         "schema": {
           "type": "string",
           "description": "Beta tokens, comma-separated. Must include `admin-api-2026-12-09`.",
-          "example": "admin-api-2026-12-09"
+          "example": "admin-api-2026-12-09",
+          "x-default": "admin-api-2026-12-09"
         },
         "required": true,
         "description": "Beta tokens, comma-separated. Must include `admin-api-2026-12-09`."
